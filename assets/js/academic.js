@@ -288,9 +288,12 @@
       if (Math.abs(dx)>45 && Math.abs(dx)>1.5*Math.abs(end.clientY-start.clientY)) select(current-Math.sign(dx));
       start = null;
     },{passive:true});
-    all("[data-related]").forEach(btn=>{
+    const headings = all(".story h2");
+    const paths = [];
+    all(".story [data-related]").forEach((btn,n)=>{
       const index = figures.findIndex(fig=>fig.dataset.figure===btn.dataset.related);
       if (index<0) return;
+      if (headings[n]) paths.push({heading:headings[n],index});
       btn.hidden = false;
       btn.onclick = () => {
         select(index);
@@ -304,6 +307,38 @@
     select(0);
     study.classList.add("ready");
     strip.hidden = $(".figure-steps",study).hidden = false;
+
+    // Follow the text only while the gallery is pinned beside it. Track the
+    // paragraph separately so a manual selection lasts until the next heading.
+    let activePath = null, queued = false;
+    const followStory = () => {
+      queued = false;
+      if (viewer.open || getComputedStyle(study).position!=="sticky") return;
+      const line = Math.min(390,window.innerHeight/2);
+      let path = null;
+      for (const item of paths) {
+        if (item.heading.getBoundingClientRect().top>line) break;
+        path = item;
+      }
+      if (path===activePath) return;
+      activePath = path;
+      const index = path?.index ?? 0;
+      if (current===index) return;
+      const focus = document.activeElement;
+      const keepFocus = figures[current].contains(focus);
+      select(index);
+      if (keepFocus) $(focus.matches("[data-zoom]") ? "[data-zoom]" : "figcaption a",figures[current]).focus({preventScroll:true});
+    };
+    const queueStory = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(followStory);
+    };
+    window.addEventListener("scroll",queueStory,{passive:true});
+    window.addEventListener("resize",queueStory);
+    window.addEventListener("pageshow",queueStory);
+    new ResizeObserver(queueStory).observe($(".essay"));
+    queueStory();
   }
   // Load the paper only on request. Both PDFs also work as direct links.
   const reader = $("#paper-reader");
