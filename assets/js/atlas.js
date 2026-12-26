@@ -144,6 +144,81 @@ function buildHolidayBars(study,$,node){
   panel.append(node("p","chart-tip","2022–2026 means · Bars show gradient shares. Changes in percentage points. / 五年均值，条形为梯度占比，梯度与旋度变化均以百分点计。表 6-10"));
 }
 
+// Keep the published plate separate from the rotating geographic reference.
+// No routes are inferred from the artwork or from the national totals.
+function mountFlowPlate($,setView){
+  const atlas=$("atlas"),sphere=$("sphere"),plate=$("flow-plate");
+  const tools=$("map-tools"),tab=$("flows-view"),layers=$("geo-tools").querySelector(".layers");
+  sphere.after(plate);
+  const img=plate.querySelector("img"),flag=$("sample-flag");
+  const legend=$("layer-city"),cn=atlas.querySelector(".geo-support");
+  const baseLabel=[legend.textContent,cn.textContent];
+  let scale=1,x=0,y=0,drag=null;
+  function render(){
+    const dx=plate.clientWidth*(scale-1)/2,dy=plate.clientHeight*(scale-1)/2;
+    x=Math.min(dx,Math.max(-dx,x));y=Math.min(dy,Math.max(-dy,y));
+    img.style.transform="translate("+x+"px,"+y+"px) scale("+scale+")";
+    plate.classList.toggle("magnified",scale>1);
+  }
+  function zoomBy(factor,u=0,v=0){
+    const target=Math.max(1,Math.min(4,scale*factor));
+    x=u+(x-u)*target/scale;y=v+(y-v)*target/scale;
+    scale=target;render();
+  }
+  for(const [id,factor] of [["plus",1.3],["minus",1/1.3],["center",0]]){
+    const button=$(id),globeClick=button.onclick;
+    button.onclick=()=>plate.hidden?globeClick():zoomBy(factor);
+  }
+  plate.addEventListener("wheel",e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||!e.deltaY)return;
+    if(scale===1&&e.deltaY>0)return;
+    e.preventDefault();
+    const r=plate.getBoundingClientRect();
+    zoomBy(Math.exp(-.002*Math.max(-180,Math.min(180,e.deltaY*(e.deltaMode?32:1)))),
+           e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
+  },{passive:false});
+  plate.onpointerdown=e=>{
+    if(!e.isPrimary||scale===1)return;
+    drag={id:e.pointerId,x:e.clientX-x,y:e.clientY-y};plate.setPointerCapture(e.pointerId);
+  };
+  plate.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    x=e.clientX-drag.x;y=e.clientY-drag.y;render();
+  };
+  plate.onlostpointercapture=()=>{drag=null;};
+  plate.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const delta={ArrowLeft:[36,0],ArrowRight:[-36,0],ArrowUp:[0,36],ArrowDown:[0,-36]}[e.key];
+    if(delta&&scale>1){x+=delta[0];y+=delta[1];render();}
+    else if(["+","=","-","0"].includes(e.key))zoomBy(e.key==="0"?0:e.key==="-"?1/1.3:1.3);
+    else return;
+    e.preventDefault();
+  };
+  new ResizeObserver(()=>{if(!plate.hidden)render();}).observe(plate);
+  function display(photo,world=false){
+    atlas.classList.toggle("flow-plate-active",photo);
+    plate.hidden=$("open-plate").hidden=!photo;
+    sphere.inert=flag.hidden=layers.hidden=photo;
+    tab.setAttribute("aria-pressed",String(photo));
+    if(photo){
+      for(const id of ["national-view","world-view"])$(id).setAttribute("aria-pressed","false");
+      legend.textContent="16–29 Oct 2026 · Up to three outbound destinations per city";
+      cn.textContent="2026 年 10 月 16–29 日 · 各城实驾流出前三位";
+      zoomBy(0);
+    }else{
+      legend.textContent=baseLabel[0];cn.textContent=baseLabel[1];
+      setView(true,world);
+    }
+  }
+  tools.setAttribute("aria-label","Flow map or reference globe / 流向图与参照底图");
+  tab.hidden=false;
+  tab.onclick=()=>display(true);
+  $("national-view").onclick=()=>display(false);
+  $("world-view").onclick=()=>display(false,true);
+  img.onerror=()=>{display(false);tab.hidden=$("open-plate").hidden=true;};
+  if(img.complete&&!img.naturalWidth)img.onerror();else display(true);
+}
+
 // Reuse the local globe's camera and layer controls without loading or simulating routes.
 function mountSummary($){
   const atlas=$("atlas"),opening=$("overview"),scene=$("panorama"),map=$("explorer");
@@ -1693,6 +1768,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     mountSummary($);
     initFindings();
     setView(true);
+    mountFlowPlate($,setView);
     const deepLink=()=>{
       const id=location.hash.slice(1);
       if(id==="holiday-table")studyTab(3);

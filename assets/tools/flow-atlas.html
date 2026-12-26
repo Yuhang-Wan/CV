@@ -1108,6 +1108,7 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
     mountSummary($);
     initFindings();
     setView(true);
+    mountFlowPlate($,setView);
     const deepLink=()=>{
       const id=location.hash.slice(1);
       if(id==="holiday-table")studyTab(3);
