@@ -95,9 +95,18 @@ h3,.caption { font-size: 19px; font-weight: 650; margin-bottom: 6px; }
 .filter span { font-size: 15px; white-space: nowrap; }
 input[type=search] { width: 100%; height: 42px; min-width: 0; }
 input::placeholder { color: var(--sub); }
-.plates ol { display:flex; flex-wrap:wrap; gap:44px 32px; margin-top:26px; }
-.plates li { flex:1 1 calc((100% - 32px) * var(--part,.5) - 1px); min-width:0; }
-.plates [data-zoom],.essay [data-zoom] { display:block; cursor:zoom-in; }
+.plates ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:44px 32px; margin-top:26px; }
+.plates > ol { margin-top:44px; }
+.plates > ol > li,.plates > ol > li > figure { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:0; }
+.plates [data-zoom] { display:flex; align-items:center; justify-content:center; background:#fff; overflow:hidden; cursor:zoom-in; }
+.plates [data-zoom] .figure-window { flex:none; }
+.mizhi-study .caption,.mizhi-study .caption span,.study-sources a { text-wrap:balance; }
+.plates .study-sources { display:flex; flex-wrap:wrap; gap:4px 28px; }
+/* Show the central model in the gallery. The viewer uses the full diagram. */
+.mizhi-study [data-zoom] { aspect-ratio:5 / 4; }
+.mizhi-study .figure-window { width:83%; }
+.mizhi-study [href$="wan2025thesis.png"] .figure-window { width:153%; transform:translateX(.8%); }
+.essay [data-zoom] { display:block; cursor:zoom-in; }
 .plates [data-zoom]:hover { outline:1px solid var(--accent); outline-offset:4px; }
 figcaption { margin-top: 15px; }
 .caption [lang] { display:block; margin-top:5px; }
@@ -130,11 +139,14 @@ dialog button { flex: none; color: var(--accent); }
   .timeline li,.compact,.paper,.topics { grid-template-columns: 1fr; gap: 6px; }
   .compact br { display: none; }
   .paper-image { width:67%; margin:0 auto 14px; }
-  .plates li { flex-basis:100%; }
   .planning li { grid-template-columns: 26px 1fr; gap: 10px; }
   .programs li { grid-template-columns: 1fr 42px; gap: 10px; }
   .topics { gap: 16px; }
-  .plates ol { gap: 32px; }
+  .plates ol { grid-template-columns:1fr; gap:32px; }
+  .plates > ol { margin-top:32px; }
+  .mizhi-study ol { gap:14px; }
+  .plates .study-sources { display:grid; letter-spacing:normal; text-transform:none; }
+  .study-sources [lang="zh-CN"] { margin-left:0; white-space:nowrap; }
   .footer nav { gap: 12px; }
   section { margin-top: 32px; padding-top: 18px; }
   .filter { gap: 8px; padding: 6px 9px; }
