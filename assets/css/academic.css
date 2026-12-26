@@ -289,6 +289,17 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .work-image > img,.work-image > svg,.work-image .repo-art { display:block; width:100%; height:100%; object-fit:cover; }
 .work-image .repo-art { border-radius:0; }
 .work-image .repo-art svg { width:100%; height:100%; }
+/* Show the complete terrain map, including its edges on hover. */
+.work-grid .art-wan2026jieguan { display:grid; align-items:center; background:transparent; }
+.work-grid .art-wan2026jieguan > img { height:auto; object-fit:contain; }
+.work-link:is(:hover,:focus-visible) .work-image.art-wan2026jieguan > img { transform:none; }
+@media(min-width:1061px) {
+  /* Give the wider map a proportional column in the unfiltered five-item row. */
+  .work-grid:not(:has([hidden])):has(li:nth-child(5):last-child .art-wan2026jieguan) {
+    grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.277fr);
+  }
+  .work-grid:not(:has([hidden])) .art-wan2026jieguan { aspect-ratio:2190/1280; }
+}
 /* Give the network the full plate height. The locator reuses the southern extent
    of the same 1206 × 900 map, with no second data source or projection. */
 .art-national { background:#07172a; }
@@ -307,7 +318,7 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 /* Blend the paper into the card, keeping fine dark labels visible as light ink.
    The essay and the image viewer still use the unfiltered original. */
 .work-image.art-mizhi { background:transparent; }
-.work-grid .art-mizhi { background:#091322; }
+.work-grid .art-mizhi { background:rgb(85 116 147 / 50%); }
 @supports (mix-blend-mode:screen) {
   .work-image.art-mizhi > img { filter:invert(1) hue-rotate(180deg) contrast(1.06); mix-blend-mode:screen; }
   .terra-chart,.work-grid .art-mizhi { isolation:isolate; }
@@ -316,11 +327,6 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   width:186%; translate:-44.3% -48.7%; transform-origin:44.3% 48.7%;
 }
 :is(.work-link,.explore):is(:hover,:focus-visible) .work-image:is(.art-mizhi,.art-national) > img { transform:scale(1.02); }
-/* Original paper, panel c. Keep the grid and market points at their native aspect ratio. */
-.work-image.art-informal > img {
-  position:absolute; left:50%; top:50%; width:278%; height:auto; max-width:none;
-  translate:-68.7% -56.6%; transform-origin:68.7% 56.6%;
-}
 .work-link:focus-visible { outline-offset:6px; }
 .work-title { display:flex; align-items:baseline; justify-content:space-between; gap:5px; margin-top:13px; font:600 clamp(15px,1.16vw,18px)/1.3 var(--sans); letter-spacing:-.025em; }
 .work-title .arrow { font:400 16px/1 var(--sans); color:var(--accent); }
@@ -622,6 +628,8 @@ main.wrap:has(.essay) .page-title [lang="zh-CN"] { display:block; margin:14px 0 
 .excerpt-ref [data-related]:hover { text-decoration:underline; text-underline-offset:4px; }
 @media(min-width:821px) and (min-height:620px) {
   .study-figures.ready { position:sticky; top:96px; width:min(100%,calc((100svh - 360px) * 1.4)); margin:auto; }
+  /* Leave room for the pinned controls while reading the shorter final passage. */
+  .essay-grid:has(.study-figures.ready) .story { padding-bottom:clamp(0px,40vw - 332px,112px); }
 }
 /* Keep the controls outside the scrollable area, even for very wide original files. */
 #viewer.study-viewer[open] {

@@ -19,6 +19,7 @@
     const {sin,cos,exp,PI,min,max,sqrt}=Math;
     const unit=540,bands=5,rows=21;
     let w,h,scale,cssScale,x0,y0,tail,left,right,cols,mesh,level,rgba;
+    let wide,bioRight,bioBottom;
     let stride=1,version=-1;
     let seed=83432;
     function rand(){
@@ -29,6 +30,13 @@
     function ease(a,b,x){
       const f=min(1,max(0,(x-a)/(b-a)));
       return f*f*(3-2*f);
+    }
+    // Keep the low stream continuous and dim only the light crossing the bio.
+    function lightAt(x,y){
+      if(!wide)return 1;
+      const side=ease(-18,116,(x-bioRight)/scale);
+      const bottom=ease(-46,56,(y-bioBottom)/scale);
+      return 1-.98*wide*(1-side)*(1-bottom);
     }
     const colors=[[32,77,222],[57,105,255],[80,146,255],[107,205,255],
                   [151,154,255],[131,165,255],[181,212,255],[232,250,255]].map(palette);
@@ -157,7 +165,7 @@
           }
         }
       }
-      for(let i=0;i<water.length;i++)water[i]=79*water[i]/(15+water[i]);
+      for(let i=0;i<water.length;i++)water[i]=79*water[i]/(15+water[i])*lightAt(i%nx*block,Math.floor(i/nx)*block);
       for(let y=0;y<h;y++){
         const k=y/block,j=k|0,v=k-j;
         for(let x=0,p=j*nx;x<w;x+=block,p++){
@@ -185,7 +193,7 @@
             const dx=x-lastX,dy=y-lastY;
             const distance=sqrt(dx*dx+dy*dy);
             const count=Math.ceil(distance);
-            const gain=light*distance/count,stepX=dx/count,stepY=dy/count;
+            const gain=light*distance/count*lightAt(x,y),stepX=dx/count,stepY=dy/count;
             for(let n=0;n<count;n++)dot(lastX+stepX*n,lastY+stepY*n,color,gain);
           }
           lastX=x;lastY=y;
@@ -222,7 +230,7 @@
         const y=y0+scale*(sample(s+1,a,b)+unit*q.b*(1+s2*q.cos+c2*q.sin));
         if(y < -16||y>h+16)continue;
         const r=scale*q.size*mesh[s+2]*sizeGain*(.66+.59*level[i]);
-        const gain=alpha*level[i],color=colors[q.color];
+        const gain=alpha*level[i]*lightAt(x,y),color=colors[q.color];
         if(r<=1){
           dot(x+r*.5-.5,y+r*.5-.5,color,gain*r*r);
         }else{
@@ -242,6 +250,9 @@
       const {width,height,edge,foot,small,dpr}=view;
       w=view.w;h=view.h;
       version=view.version;
+      wide=compact?0:ease(1440,1680,width);
+      bioRight=edge*dpr;
+      bioBottom=(height-foot)*dpr;
       if(small){
         cssScale=min(width*.59,foot*1.09)/unit;
         x0=width*.59;
@@ -249,10 +260,11 @@
       }else{
         const free=width-edge;
         cssScale=min(free*.94,height*(compact?1.22:1.04),compact?435:680)/unit;
-        // Anchor the crest to the content column when wide screens add
-        // outer margins. The trailing particles still span the entire canvas.
+        // Ease into the wide homepage composition. Limit the shift beyond
+        // 2560px so an ultrawide monitor cannot put the crest over the bio.
         const margin=compact?0:max(0,view.inset-60);
-        x0=edge+.54*(free-margin);
+        const shift=.15*min(width,2560)*wide;
+        x0=edge+.54*(free-margin)-shift;
         y0=height*(compact ? .53 : .50);
       }
       const span=unit*cssScale;

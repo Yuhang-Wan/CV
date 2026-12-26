@@ -17,12 +17,13 @@
 - group: code
   repo: musee
   home_zh: 文献阅览插件（DSH）
+  image: musee-reading.webp
 - group: paper
   zh: 非正规流动
   en: Informal Mobility
   paper: wan2026informalmobility
   art: informal
-  image: wan2026informalmobility.png
+  image: informal-mobility.webp
 - group: paper
   zh: 介观空间识别
   en: Mesoscale Mapping
