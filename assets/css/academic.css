@@ -68,7 +68,7 @@ h3,.caption { font-size: 19px; font-weight: 650; margin-bottom: 6px; }
 .programs li { grid-template-columns: 1fr 80px; }
 .programs span { color: var(--rust); font-weight: 600; text-align: right; }
 .planning li { grid-template-columns: 44px 1fr; }
-.question { font-size: 18px; margin: 8px 0; }
+.field-summary { font-size: 18px; margin: 8px 0; }
 .topics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 42px; margin-top: 24px; }
 .topics li { padding-left: 12px; border-left: 2px solid var(--accent); }
 .topics span { display: block; }
@@ -269,16 +269,27 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .work-image { position:relative; aspect-ratio:1.34; overflow:hidden; background:#17274b; }
 .work-image > img,.work-image > svg,.work-image .repo-art { display:block; width:100%; height:100%; object-fit:cover; }
 .work-image .repo-art { border-radius:0; }
-.work-image .repo-art svg { position:absolute; height:100%; width:auto; max-width:none; }
-.art-musee .repo-art svg { right:-13%; }
-.art-cv .repo-art svg { right:-2%; }
-/* Match the 1206 × 900 overview plate, including the southern islands. */
-.art-national { background:#05111f; }
-.art-national > img { object-fit:contain; filter:brightness(1.15); }
-.work-link:is(:hover,:focus-visible) .art-national > img { transform:scale(1.02); }
+.work-image .repo-art svg { width:100%; height:100%; }
+/* Give the network the full plate height. The locator reuses the southern extent
+   of the same 1206 × 900 map, with no second data source or projection. */
+.art-national { background:#07172a; }
+.work-image.art-national > img,.work-image.art-mizhi > img {
+  position:absolute; left:50%; top:50%; height:auto; max-width:none;
+}
+.work-image.art-national > img {
+  width:138%; translate:-48.6% -38%; transform-origin:48.6% 38%; filter:brightness(1.2);
+}
+.islands {
+  position:absolute; width:13.8%; aspect-ratio:246/357; right:3%; bottom:4.4%;
+  overflow:hidden; border:1px solid #52718a; background:#061425;
+}
+.islands img { display:block; width:490.24%; height:auto; max-width:none; translate:-53.23% -58.2%; filter:brightness(1.35); }
+/* Frame the central diagram. The essay and its zoom view retain the complete plate. */
 .work-image.art-mizhi { background:white; }
-.art-mizhi > img { object-fit:contain; scale:1.04; transform-origin:62% 50%; }
-.work-link:is(:hover,:focus-visible) .art-mizhi > img { transform:scale(1.02); }
+.work-image.art-mizhi > img {
+  width:186%; translate:-44.3% -48.7%; transform-origin:44.3% 48.7%;
+}
+:is(.work-link,.explore):is(:hover,:focus-visible) .work-image:is(.art-mizhi,.art-national) > img { transform:scale(1.02); }
 /* Original paper, panel c. Keep the grid and market points at their native aspect ratio. */
 .work-image.art-informal > img {
   position:absolute; left:50%; top:50%; width:278%; height:auto; max-width:none;
@@ -458,8 +469,8 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   ::view-transition-old(root),::view-transition-new(root) { animation-duration:.2s; }
   .work-title .arrow,.jump a::after { transition:transform .25s var(--ease); }
   .jump a:hover::after { transform:translateY(3px); }
-  .repo-art svg,.work-image > img,.work-image > svg,.explore svg,.portrait { transition:transform .57s var(--ease); }
-  .work-link:is(:hover,:focus-visible) :is(svg,img),.art-link:hover svg,.portrait-link:hover img,.explore:hover svg { transform:scale(1.045); }
+  .repo-art svg,.work-image > img,.work-image > svg,.portrait { transition:transform .57s var(--ease); }
+  .work-link:is(:hover,:focus-visible) :is(svg,.work-image > img),.art-link:hover svg,.portrait-link:hover img { transform:scale(1.045); }
   dialog { opacity:0; transform:translateY(12px) scale(.99);
     transition:opacity .21s,transform .28s var(--ease),display .24s allow-discrete,overlay .24s allow-discrete; }
   dialog[open] { opacity:1; transform:none; }
@@ -477,19 +488,46 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 }
 
 /* Research features and reading pages */
-.features { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px; margin-bottom:36px; }
-.explore { min-height:212px; position:relative; display:flex; flex-direction:column; justify-content:space-between; padding:24px 26px; isolation:isolate; overflow:hidden; border-radius:0; }
-.explore svg { position:absolute; bottom:0; right:0; width:53%; height:100%; z-index:-1; }
-.explore div > span { font-size:14px; letter-spacing:.045em; }
-.explore strong { display:block; font:400 32px/1.2 var(--display); letter-spacing:-.02em; margin:12px 0 2px; }
-.explore em { font:400 16px/1.45 var(--zh); }
-.explore b { font-weight:500; font-size:15px; }
+.features { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); margin-bottom:36px; }
+.explore {
+  display:grid; grid-template-columns:46% 54%; align-items:center; container-type:inline-size;
+  color:var(--ink); background:#091322; overflow:hidden;
+}
+.feature-copy { display:flex; flex-direction:column; align-self:stretch; padding:clamp(16px,4cqi,26px) 6px clamp(16px,4cqi,26px) clamp(16px,4cqi,26px); }
+.feature-kind { margin-bottom:auto; padding-bottom:10px; font:500 14px/1.35 var(--sans); color:var(--sub); }
+.feature-kind span { margin-left:.22em; white-space:nowrap; }
+.explore strong { display:block; font:400 clamp(21px,5.72cqi,36px)/1.2 var(--display); letter-spacing:-.025em; }
+.feature-copy > span[lang] { font:400 clamp(15px,3.2cqi,18px)/1.5 var(--zh); color:var(--sub); margin-top:4px; }
+.explore b { font:500 15px/1.35 var(--sans); margin-top:auto; padding-top:12px; color:var(--accent); }
+.explore b i { margin-left:.55em; font-style:normal; display:inline-block; }
 .explore:hover { text-decoration:none; }
-.explore:hover b { text-decoration:underline; text-underline-offset:5px; }
-.sky-chart { background:linear-gradient(110deg,#04132d,#0f3372); color:#f2f8ff; }
-.sky-chart b,.sky-chart div > span { color:#a4e0ff; }
-.terra-chart { color:#732611; background:linear-gradient(110deg,#fbf3e6,#f2d8b3); }
-.terra-chart b,.terra-chart div > span { color:#843b25; }
+@container (max-width:410px) {
+  .feature-kind span { display:none; }
+  .feature-copy { padding:14px 4px 14px 14px; }
+  .explore b { font-size:14px; }
+}
+.explore:is(:hover,:focus-visible) b { color:#c7edff; }
+@media(prefers-reduced-motion:no-preference) {
+  .explore b i { transition:transform .25s var(--ease); }
+  .explore:is(:hover,:focus-visible) i { transform:translate(2px,-2px); }
+}
+@media(max-width:820px) {
+  .features { grid-template-columns:1fr; gap:22px; }
+}
+@media(max-width:460px) {
+  .explore { display:flex; flex-direction:column; background:transparent; }
+  .explore .work-image { order:-1; width:100%; }
+  .feature-copy { padding:12px 0 0; display:flex; flex-direction:row; align-items:baseline; flex-wrap:wrap; gap:4px 10px; }
+  .feature-kind,.explore b span { display:none; }
+  .explore strong { font-size:clamp(22px,6.9vw,28px); }
+  .feature-copy > span[lang] { margin-top:0; }
+  .explore b { margin:0 0 0 auto; padding:0; font-size:14px; }
+  .explore b i { margin-left:.3em; }
+}
+@media(max-width:365px) {
+  .explore b { font-size:0; }
+  .explore b i { font-size:18px; margin:0; }
+}
 .lab-entry { background:var(--pale); padding:26px; display:flex; gap:24px; justify-content:space-between; align-items:center; border-radius:0; margin-top:35px; }
 .lab-entry h3 { margin-top:6px; }
 .lab-entry h3 span { font:15px var(--zh); margin-left:6px; }
@@ -511,27 +549,12 @@ main.wrap:has(.essay) .page-title [lang="zh-CN"] { display:block; margin:6px 0 0
 .story .kicker + h2 { margin-top:12px; }
 .story h2 i { color:var(--accent); font:italic 22px var(--serif); margin-right:6px; }
 .essay .second-reading figure { max-width:825px; margin:30px auto 0; }
-@media(max-width:980px) {
-  .explore { padding:19px; }
-  .explore svg { right:-5%; }
-}
 @media(max-width:820px) {
-  .features { grid-template-columns:1fr; gap:15px; }
-  .explore { min-height:188px; }
-  .explore svg { right:0; width:48%; }
   .essay-grid { grid-template-columns:1fr; gap:28px; }
   .essay aside figure { position:static; }
   .essay aside [data-zoom] { width:min(100%,440px); }
   .lab-entry { padding:18px; flex-direction:column; align-items:start; gap:18px; }
   .lab-cta { flex-direction:row; gap:16px; flex-wrap:wrap; }
-}
-@media(max-width:445px) {
-  .explore { padding:16px; min-height:178px; }
-  .explore svg { right:-5%; width:54%; }
-  .explore strong { font-size:24px; }
-  .explore em { font-size:18px; }
-  .explore div > span { font-size:14px; }
-  .explore b { font-size:14px; }
 }
 @page { size: A4; margin: 16mm 17mm; }
 @media print {
