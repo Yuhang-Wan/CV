@@ -1,5 +1,5 @@
 <div class="features">
-  {% assign features = site.data.selected_work | where: "group", "feature" %}
+  {% assign features = site.data.selected_work | where: "explore", true %}
   {% for item in features %}
     {% assign network = false %}
     {% if item.art == 'national' %}{% assign network = true %}{% endif %}

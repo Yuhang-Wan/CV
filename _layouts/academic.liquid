@@ -71,7 +71,10 @@
         {% for p in navigation %}<a href="{{ p.url | relative_url }}">{{ p.title | escape }} · {{ p.zh }}</a>{% endfor %}
         <a href="{{ '/news/' | relative_url }}">News · 学术动态</a>
         {% bibliography --template find-paper --group_by none %}
-        <a href="{{ '/flows/' | relative_url }}">Intercity flows · 中国城际人口流动<span>时空网络动态与多尺度联系规律 · 全国统计</span></a>
+        {% assign flows = site.data.selected_work | where: "art", "national" | first %}
+        <a href="{{ flows.href | relative_url }}" data-keywords="{{ flows.home_en | escape }}">{{ flows.en }} · {{ flows.home_zh }}<span>全国统计</span></a>
+        {% assign loess = site.data.selected_work | where: "art", "loess" | first %}
+        <a href="{{ loess.href | relative_url }}" data-keywords="{{ loess.home_en | escape }} 黄土高原城镇网络塌陷 黄土高原城镇网络“塌陷” 92县 Loess Plateau urban networks 中继节点 帕累托最优">{{ loess.en }} · {{ loess.zh }}</a>
         {% assign mizhi = site.data.selected_work | where: "art", "mizhi" | first %}
         <a href="{{ '/mizhi/' | relative_url }}" data-keywords="{{ mizhi.home_zh | escape }}">Mizhi Old Town · 米脂古城<span>“社会—空间”视角下古城“自更新”路径与模式探索——以米脂古城为例</span></a>
         <a href="{{ '/projects/' | relative_url }}#software">Open source · 开源项目</a>

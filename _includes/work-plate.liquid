@@ -1,5 +1,9 @@
-{%- assign source = include.item.image | prepend: '/assets/img/publication_preview/' | relative_url -%}
-<img src="{{ source }}" alt="" decoding="async">
-{%- if include.item.art == 'national' -%}
+{%- assign plate = include.item.image -%}
+{%- if include.home and include.item.home_image -%}
+  {%- assign plate = include.item.home_image -%}
+{%- endif -%}
+{%- assign source = plate | prepend: '/assets/img/publication_preview/' | relative_url -%}
+<img src="{{ source }}" alt="" decoding="async"{% if include.lazy %} loading="lazy"{% endif %}>
+{%- if include.item.art == 'national' and include.home != true -%}
   <span class="islands"><img src="{{ source }}" alt="" decoding="async"></span>
 {%- endif -%}

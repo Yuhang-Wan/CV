@@ -31,6 +31,17 @@ nav: true
   </section>
   <section id="programs">
     <h2>Research programs <small lang="zh-CN">参与课题</small></h2>
+    {% assign loess = site.data.selected_work | where: "art", "loess" | first %}
+    {% assign map_url = loess.original | prepend: '/assets/img/publication_preview/' | relative_url %}
+    <figure class="project-study" id="loess-plateau">
+      <a href="{{ map_url }}" data-zoom title="Enlarge / 放大查看">{% include figure-window.liquid file=loess.original preview=loess.image alt="Intercity links and the 92-county study area on the Loess Plateau · 黄土高原城际联系与 92 县研究区" lazy=true %}</a>
+      <figcaption>
+        <h3>Urban network “collapse” and regional cooperation on the Loess Plateau <span lang="zh-CN">{{ loess.zh | replace: '城镇网络', '城镇网络<wbr>' }}</span></h3>
+        <p lang="en">Growth concentrates in cities along the edges of the central Loess Plateau while towns in the interior lose people and resources. We study this imbalance by mapping the flows between towns. We then simulate how towns can serve as relay hubs to strengthen connections across administrative boundaries.</p>
+        <p lang="zh-CN">位于黄土高原中部的沟壑区因外缘都市极化与内域腹地空心化，引发该区域城镇网络发展势能的结构性“塌陷”，而平原地区的网络模式难以破解其高能级中心缺失、低水平竞合等地域难题。基于“流网络—空间网”多维互嵌，提出以“中继节点”驱动城镇网络协同的思路，运用多源数据揭示沟壑区城镇网络“塌陷”的动力机制及协同作用的内生机理，通过多情景模拟集成“帕累托最优”的发展构型，据此构建协同增强的城镇网络模式以及相适配的跨域城镇体系。为黄土高原沟壑区提出新的发展可能路径，为欠发达地区的空间治理与协同规划提供技术支撑与范式参考。</p>
+        <a href="{{ map_url }}" target="_blank" rel="noopener">Full map <span lang="zh-CN">查看原图</span> ↗</a>
+      </figcaption>
+    </figure>
     <ul class="programs">
       {% for item in site.data.projects.programs %}
         <li><div><strong>{{ item.en }}</strong><p lang="zh-CN">{{ item.title }}</p></div><span>× {{ item.count }}</span></li>
@@ -52,3 +63,4 @@ nav: true
   {% if site.data.projects.independent.size > 0 %}
   <section><h2>Independent research <small lang="zh-CN">独立研究</small></h2>{% include timeline-academic.liquid items=site.data.projects.independent %}</section>
   {% endif %}
+  {% include figure-viewer.liquid %}

@@ -2,7 +2,7 @@
   <div class="section-top">
     <h2 id="work-title">Selected work <small lang="zh-CN">研究与项目</small></h2>
     <div class="work-filter" role="group" aria-label="Filter selected work / 筛选研究与项目" hidden>
-      <button type="button" aria-pressed="true" data-work="all">All <span lang="zh-CN">全部</span></button>
+      <button type="button" aria-pressed="true" data-work="highlights">Highlights <span lang="zh-CN">精选</span></button>
       <button type="button" aria-pressed="false" data-work="feature">Features <span lang="zh-CN">专题</span></button>
       <button type="button" aria-pressed="false" data-work="paper">Papers <span lang="zh-CN">论文</span></button>
       <button type="button" aria-pressed="false" data-work="code">Open source <span lang="zh-CN">开源</span></button>
@@ -11,7 +11,7 @@
   <ul class="work-grid">
     {% for item in site.data.selected_work %}
       {% assign zh = item.zh %}
-      {% assign en = item.en %}
+      {% assign en = item.home_en | default: item.en %}
       {% if item.repo %}
         {% assign repo = site.data.repositories.github_repos | where: "name", item.repo | first %}
         {% assign zh = repo.kind %}
@@ -20,18 +20,22 @@
         {% assign link = '/projects/' | relative_url | append: '#repo-' | append: repo_id %}
       {% elsif item.paper %}
         {% assign link = '/publications/' | relative_url | append: '#' | append: item.paper %}
+        {% capture paper_title %}{% bibliography --template work-title --group_by none --query @*[key={{item.paper}}] %}{% endcapture %}
+        {% assign titles = paper_title | strip_html | strip | split: '|' %}
+        {% assign en = titles[0] | default: item.en %}
+        {% assign zh = titles[1] | default: item.zh %}
       {% else %}
         {% assign link = item.href | relative_url %}
       {% endif %}
-      <li data-category="{{ item.group }}">
+      <li data-category="{{ item.group }}"{% if item.filter_only %} data-filter-only hidden{% endif %}>
         <a class="work-link" href="{{ link }}">
           <div class="work-image art-{{ item.art | default: item.repo | default: item.paper }}" aria-hidden="true">
-            {% if item.image %}{% include work-plate.liquid item=item %}
+            {% if item.image %}{% include work-plate.liquid item=item home=true lazy=item.filter_only %}
             {% elsif item.repo %}{% include repo-art.liquid repo=repo compact=true %}
             {% endif %}
           </div>
-          <span class="work-title" lang="en">{{ en }} <span class="arrow" aria-hidden="true">↗</span></span>
-          <span class="work-zh" lang="zh-CN">{{ item.home_zh | default: zh }}</span>
+          <span class="work-title" lang="en"><span class="arrow" aria-hidden="true">↗</span>{{ en | escape }}</span>
+          <span class="work-zh" lang="zh-CN">{{ item.home_zh | default: zh | escape }}</span>
         </a>
       </li>
     {% endfor %}

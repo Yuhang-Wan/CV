@@ -140,7 +140,7 @@
       const group = button.dataset.work;
       items.forEach(item => {
         if (animate) item.getAnimations().forEach(a => a.cancel());
-        item.hidden = group !== "all" && group !== item.dataset.category;
+        item.hidden = group === "highlights" ? item.hasAttribute("data-filter-only") : group !== item.dataset.category;
       });
       if (!animate) return;
       const visible = items.filter(item => !item.hidden);
@@ -211,6 +211,8 @@
   const showFigure = a => {
     const frame = $(".figure-window",a).cloneNode(true);
     const img = $("img",frame);
+    // Fetch the original only when a preview is opened.
+    if (img.src !== a.href) img.src = a.href;
     img.loading = "eager";
     const ratio = Number(frame.dataset.ratio) || (img.width / img.height || 1);
     const stage = $(".zoomed-figure",viewer);
@@ -226,8 +228,6 @@
       if (titles.length) label.replaceChildren(...titles.map(el=>el.cloneNode(true)));
       else label.textContent = img.alt;
       frame.style.setProperty("--ratio",ratio);
-      // The page loads small previews. Request full resolution only inside the viewer.
-      img.src = a.href;
       let zoom = 1;
       const resize = (factor,event) => {
         const box = stage.getBoundingClientRect(), old = frame.getBoundingClientRect();
