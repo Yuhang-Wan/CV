@@ -294,8 +294,13 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
    fills the same width, with the excess height clipped equally at both ends. */
 .work-grid .work-image { aspect-ratio:2190/1280; }
 .work-grid .art-loess > img { object-position:center 9%; }
-/* Keep the land extent in view, from the western border to the northeast and Hainan. */
-.work-grid .art-tian2026neilu > img { width:111%; max-width:none; object-position:left top; }
+/* Center China's land extent (369, 277 on the 1080 × 785 plate).
+   The original map ends just west of China, so fade the sides into the paper. */
+.work-grid .art-tian2026neilu { background:#fff; }
+.work-grid .art-tian2026neilu > img {
+  position:absolute; left:11%; top:0; width:114%; max-width:none; object-position:left top;
+  mask-image:linear-gradient(to right, transparent, #000 4.5%, #000 65%, transparent 75%);
+}
 .work-grid .art-informal > img { object-position:center; }
 .work-grid .art-wan2026jieguan > img { object-fit:contain; }
 .work-link:is(:hover,:focus-visible) .work-image:is(.art-wan2026jieguan,.art-tian2026neilu) > img { transform:none; }
