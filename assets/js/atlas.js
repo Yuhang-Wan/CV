@@ -23,6 +23,8 @@ function createAtlasMap(raw,study) {
   }
   const land=unpack(raw.land),water=unpack(raw.lakes),rivers=unpack(raw.rivers);
   const home=study?.paths?study.paths.map(([c,p])=>shape(p,c)):unpack(raw.provinces);
+  const cities=new Map(Object.entries(study?.cityAreas||{}).map(([code,polys])=>
+    [Number(code),polys.flatMap(poly=>poly.map(ring=>shape(ring,Number(code))))]));
   const contextOnly=!study.paths;
   const names=raw.countries.map(([x,y,en,zh,rank])=>({v:xyz(x,y),en,zh,rank}));
   const places=raw.capitals.map(([x,y,en,rank])=>({v:xyz(x,y),en,rank}));
@@ -30,13 +32,13 @@ function createAtlasMap(raw,study) {
     names.unshift({v:xyz(101,36),en:"CHINA",zh:"中国",rank:1,home:true});
     places.unshift({v:xyz(116.4,39.9),en:"Beijing",rank:1});
   }
-  const config={borders:true,water:true,labels:true,grid:true};
-  function draw(g,W,H,X,Y,R,lon,lat,mini=false){
+  const config={borders:true,cities:true,water:true,labels:true,grid:true};
+  function draw(g,W,H,X,Y,R,lon,lat,mini=false,cityCode=0){
     const sx=Math.sin(lon),cx=Math.cos(lon),sy=Math.sin(lat),cy=Math.cos(lat);
     const rel=(p)=>[p[0]*cx-p[2]*sx,(p[0]*sx+p[2]*cx)*sy-p[1]*cy,(p[0]*sx+p[2]*cx)*cy+p[1]*sy];
     const angle=(x,y)=>Math.atan2(y,x);
     const epsilon=mini?1.1:R>2200 ? .55:.83;
-    const pen=(ring,fill,stroke,width)=>{
+    const pen=(ring,fill,stroke,width,append=false)=>{
       const {points,radius}=ring;
       const [u,v,z]=rel(points[0]);
       if(z < -radius||Math.abs(X+u*R)>W+R*radius||X+u*R < -R*radius||Y+v*R < -R*radius||Y+v*R>H+R*radius||R*radius<.26)return;
@@ -46,7 +48,7 @@ function createAtlasMap(raw,study) {
         if(start===points.length)return;
       }
       // Close a polygon along the visible limb, never through the back of the globe.
-      g.beginPath();
+      if(!append)g.beginPath();
       let lx=-Infinity,ly=-Infinity,lastX,lastY,lastZ,exit=null;
       const first=fill?start:0,end=fill?first+points.length:first+points.length-1;
       for(let k=first;k<=end;k++){
@@ -73,6 +75,7 @@ function createAtlasMap(raw,study) {
         }
         lastX=x;lastY=y;lastZ=d;
       }
+      if(append){if(fill)g.closePath();return;}
       if(fill){g.closePath();g.fillStyle=fill;g.fill();}
       if(stroke){g.lineWidth=width;g.strokeStyle=stroke;g.stroke();}
     };
@@ -86,6 +89,18 @@ function createAtlasMap(raw,study) {
     if(config.water){
       for(const r of water)pen(r,"#06172b","#35607b",.58);
       if(R>270)for(const r of rivers)pen(r,null,mini?"#24516f":contextOnly?"#4785a9":R>1450?"#29658a":"#2c5778",R>1600?1.12:.7);
+    }
+    if(config.cities&&cities.has(cityCode)){
+      // One stroke for shared borders. A compound path preserves holes and islands.
+      g.beginPath();
+      for(const [code,rings] of cities)if(code!==cityCode){
+        for(const ring of rings)pen(ring,null,null,0,true);
+      }
+      g.lineWidth=.8;g.strokeStyle="rgba(116,170,210,.51)";g.stroke();
+      g.beginPath();
+      for(const ring of cities.get(cityCode))pen(ring,true,null,0,true);
+      g.fillStyle="rgba(38,180,236,.33)";g.fill("evenodd");
+      g.lineWidth=1.7;g.strokeStyle="#78dcff";g.stroke();
     }
     g.restore();
     return rel;
@@ -470,7 +485,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   }
   function period(item){
     if(title.parentElement!==$("opening-title"))$("opening-title").append(title);
-    document.title="China Intercity Mobility · 中国城际流动 | Yuhang Wan";
+    document.title=defaultTitle;
     $("map-layers").hidden=false;
     for(const id of ["overview","explorer","profile","walk","more-methods"])$(id).hidden=false;
     if(mode==="festival"&&item.season!=="节前")mode="compare";
@@ -1179,14 +1194,20 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   }
   function boundaries(g){
     if(!geo)return;
-    const key=[lon,lat,R,cx,cy,W,H,ratio,...Object.values(geo.config)].join();
+    const cityCode=observed&&!national&&!world&&study.cityAreas?.[focus.code]?focus.code:0;
+    const key=[lon,lat,R,cx,cy,W,H,ratio,cityCode,...Object.values(geo.config)].join();
     if(mapKey!==key){
+      if(observed){
+        $("municipal-layer").hidden=!cityCode;
+        $("geo-tools").querySelector(".geo-support").textContent=cityCode&&geo.config.cities?
+          "亮蓝色为所选市域 · 2024 年行政区划":"国际地理参照 · 仅展示中国城际联系";
+      }
       if(mapCanvas.width!==base.width||mapCanvas.height!==base.height){
         mapCanvas.width=base.width;mapCanvas.height=base.height;
         mapPen.setTransform(ratio,0,0,ratio,0,0);
       }
       mapPen.clearRect(0,0,W,H);
-      geo.draw(mapPen,W,H,cx,cy,R,lon,lat);
+      geo.draw(mapPen,W,H,cx,cy,R,lon,lat,false,cityCode);
       geo.labels(mapPen,W,H,cx,cy,R,lon,lat);
       mapKey=key;
     }
@@ -1328,9 +1349,15 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   }
   function studyTab(i){
     const rec=study.findings[i];
+    const [heading,headingZh]=[
+      ["Stable city ranks and a rising share of nearby travel","城市位序稳定，近邻联系份额上升"],
+      ["Regional networks retain more of the Spring Festival shift","春节前后的流向变化在区域尺度上保留更多"],
+      ["Weekly patterns persist beyond the ten leading city pairs","剔除十对主要城市后，周内节律仍然存在"],
+      ["Cross-province flows on the last day of a holiday","假期末日跨省净流的梯度与旋度构成"]
+    ][i];
     Array.from($("study-tabs").children).forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
-    const zh=node("span",null,rec.cn);zh.lang="zh-CN";
-    $("study-title").replaceChildren(rec.en,zh);
+    const zh=node("span",null,headingZh);zh.lang="zh-CN";
+    $("study-title").replaceChildren(heading,zh);
     $("study-en").textContent=rec.text;
     $("study-cn").textContent=rec.note;
     $("study-figure").hidden=!rec.figure;
@@ -1341,7 +1368,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     $("figure-preview").hidden=!rec.figure||i===1||i===3;
     renderFinding(i,study,node,$);
     if(i===1)showRates();
-    else if(!$("figure-preview").hidden){$("study-image").alt=rec.cn;$("study-image").src=rec.figure;}
+    else if(!$("figure-preview").hidden){$("study-image").alt=headingZh;$("study-image").src=rec.figure;}
   }
   function initStudy(){
     document.querySelector('#obs-info a[href="#method"]').onclick=()=>{$("method").open=true;};

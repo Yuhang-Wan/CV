@@ -100,6 +100,13 @@ input::placeholder { color: var(--sub); }
 .plates > ol > li,.plates > ol > li > figure { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:0; }
 .plates [data-zoom] { display:flex; align-items:center; justify-content:center; background:#fff; overflow:hidden; cursor:zoom-in; }
 .plates [data-zoom] .figure-window { flex:none; }
+/* Size the companion diagram to the relief map's height. Keep the whole map and its legend. */
+@media (min-width:701px) {
+  .plates > ol > li:has(+ li [href$="/wan2026jieguan.jpg"]) [href$="/tian2026neilu.png"] .figure-window {
+    width:calc(100% * 1569 / 1141 * 1280 / 2190);
+  }
+}
+.plates [href$="/wan2026jieguan.jpg"] { background:transparent; }
 .mizhi-study .caption,.mizhi-study .caption span,.study-sources a { text-wrap:balance; }
 .plates .study-sources { display:flex; flex-wrap:wrap; gap:4px 28px; }
 /* Show the central model in the gallery. The viewer uses the full diagram. */
@@ -553,16 +560,19 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .lab-entry p[lang] { max-width:640px; }
 .lab-entry p[lang="en"] { font-size:16px; }
 .lab-cta { display:flex; gap:12px; flex-direction:column; white-space:nowrap; align-items:center; font-size:15px; }
-main.wrap:has(.essay) .page-title [lang="zh-CN"] { display:block; margin:6px 0 0; text-wrap:balance; }
+main.wrap:has(.essay) .page-title { font-size:clamp(27px,2.75vw,44px); line-height:1.16; text-wrap:balance; }
+main.wrap:has(.essay) .page-title [lang="zh-CN"] { display:block; margin:14px 0 0; font-size:clamp(19px,1.7vw,26px); letter-spacing:normal; line-height:1.55; }
 .essay p[lang="en"] { font:18px/1.52 var(--serif); }
 .essay figcaption { color:var(--sub); }
 .essay p+p { margin-top:8px; }
-.essay p.essay-lead { font-size:21px; }
+.essay p.essay-lead { font-size:clamp(18px,1.4vw,21px); margin-top:10px; }
+.essay > p[lang="zh-CN"],.essay .story p[lang="zh-CN"],.essay .second-reading p[lang="zh-CN"] { line-height:1.9; text-wrap:pretty; }
+.essay .excerpt-ref { color:var(--accent); font-size:14px; font-variant-numeric:tabular-nums; }
+.essay .second-reading .kicker { margin-bottom:12px; }
 .essay .journal { margin-top:28px; padding:20px clamp(16px,2.5vw,28px); background:#091322; border-left:2px solid var(--accent); }
-.essay .journal h2 { margin:10px 0 6px; font:500 clamp(18px,2vw,22px)/1.55 var(--zh); text-wrap:pretty; }
+.essay .journal-authors { margin-top:8px; }
 .journal .kicker,.journal-authors,.edition-note { display:flex; flex-wrap:wrap; gap:2px 14px; align-items:baseline; }
 .journal .kicker { line-height:1.65; }
-.journal h2 span { white-space:nowrap; }
 .essay .journal p { color:var(--sub); font-size:15px; }
 .essay .journal .actions { margin:16px 0 10px; gap:10px 20px; }
 .essay .journal button { font:inherit; cursor:pointer; border:none; }

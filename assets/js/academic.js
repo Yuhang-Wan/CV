@@ -197,8 +197,7 @@
     $(".full-image", viewer).href = a.href;
     viewer.showModal();
   });
-  // Contact the publisher only when a reader opens the paper. The PDF
-  // and journal links also work without JS or an inline PDF viewer.
+  // Load the paper only on request. Both PDFs also work as direct links.
   const reader = $("#paper-reader");
   if (reader && navigator.pdfViewerEnabled !== false && !matchMedia("(pointer:coarse)").matches) {
     const toggle = $("[aria-controls='paper-reader']");
@@ -210,7 +209,7 @@
       toggle.lastElementChild.hidden = reader.hidden;
       if (!reader.hidden && !reader.firstChild) {
         const frame = document.createElement("iframe");
-        frame.title = "Mizhi Ancient City · English full text / 米脂古城论文英文全文";
+        frame.title = "Mizhi Ancient City · Chinese full text / 米脂古城论文中文全文";
         frame.referrerPolicy = "no-referrer";
         frame.src = $("#journal-pdf").href + "#view=FitH";
         reader.append(frame);
