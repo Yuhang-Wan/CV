@@ -263,7 +263,7 @@
         // Ease into the wide homepage composition. Limit the shift beyond
         // 2560px so an ultrawide monitor cannot put the crest over the bio.
         const margin=compact?0:max(0,view.inset-60);
-        const shift=.15*min(width,2560)*wide;
+        const shift=.07*min(width,2560)*wide;
         x0=edge+.54*(free-margin)-shift;
         y0=height*(compact ? .53 : .50);
       }

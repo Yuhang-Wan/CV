@@ -1,3 +1,4 @@
 ---
 ---
-<a href="{{ '/publications/' | relative_url }}#{{ entry.key }}"><strong>{{ entry.english_title }}</strong> · {{ entry.year }} · {% include venue.liquid %}<span lang="zh-CN">{{ entry.title }} · {{ entry.abbr }}</span></a>
+{% assign card = site.data.selected_work | where: "paper", entry.key | first %}
+<a href="{{ '/publications/' | relative_url }}#{{ entry.key }}"{% if card %} data-keywords="{{ card.en | escape }} {{ card.zh | escape }}"{% endif %}><strong>{{ entry.english_title }}</strong> · {{ entry.year }} · {% include venue.liquid %}<span lang="zh-CN">{{ entry.title }} · {{ entry.abbr }}</span></a>

@@ -125,6 +125,7 @@ figcaption { margin-top: 15px; }
 .social-links a:hover { color: var(--accent); background: var(--pale); }
 .social-links svg { height: 21px; width: 23px; }
 @media (max-width: 600px) { .social-links a { width: 42px; height: 44px; } }
+html:has(dialog[open]) { overflow:hidden; }
 dialog { color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: 20px; border-radius: 5px; }
 dialog::backdrop { background: rgba(4,12,30,.74); }
 dialog form { justify-content: flex-end; }
@@ -282,24 +283,19 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .work-filter span { display:inline-block; font-size:14px; margin-left:3px; }
 .work-filter button:is([aria-pressed="true"],:hover,:focus-visible) { color:var(--accent); }
 .work-filter button:is([aria-pressed="true"],:hover,:focus-visible)::after { transform:scaleX(1); }
-.work-grid { display:grid; align-content:start; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); }
+.work-grid { display:grid; align-content:start; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap) clamp(14px,1.4vw,24px); }
 .work-grid li { container-type:inline-size; }
 .work-link { display:block; color:var(--ink); }
 .work-image { position:relative; aspect-ratio:1.34; overflow:hidden; background:#17274b; }
 .work-image > img,.work-image > svg,.work-image .repo-art { display:block; width:100%; height:100%; object-fit:cover; }
 .work-image .repo-art { border-radius:0; }
 .work-image .repo-art svg { width:100%; height:100%; }
-/* Show the complete terrain map, including its edges on hover. */
-.work-grid .art-wan2026jieguan { display:grid; align-items:center; background:transparent; }
-.work-grid .art-wan2026jieguan > img { height:auto; object-fit:contain; }
+/* Equal plates use the full terrain map's proportions. The mobility map
+   fills the same width, with the excess height clipped equally at both ends. */
+.work-grid .work-image { aspect-ratio:2190/1280; }
+.work-grid .art-informal > img { object-position:center; }
+.work-grid .art-wan2026jieguan > img { object-fit:contain; }
 .work-link:is(:hover,:focus-visible) .work-image.art-wan2026jieguan > img { transform:none; }
-@media(min-width:1061px) {
-  /* Give the wider map a proportional column in the unfiltered five-item row. */
-  .work-grid:not(:has([hidden])):has(li:nth-child(5):last-child .art-wan2026jieguan) {
-    grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.277fr);
-  }
-  .work-grid:not(:has([hidden])) .art-wan2026jieguan { aspect-ratio:2190/1280; }
-}
 /* Give the network the full plate height. The locator reuses the southern extent
    of the same 1206 × 900 map, with no second data source or projection. */
 .art-national { background:#07172a; }
@@ -325,6 +321,14 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 }
 .work-image.art-mizhi > img {
   width:186%; translate:-44.3% -48.7%; transform-origin:44.3% 48.7%;
+}
+/* Keep both figures framed vertically when the homepage plates widen. */
+.work-grid .art-national > img { width:auto; height:138%; }
+.work-grid .islands { width:10.8%; }
+.work-grid .art-mizhi > img {
+  width:auto; height:125%;
+  /* Keep the central drawing without fragments of the two side captions. */
+  clip-path:inset(0 29% 0 17.5%);
 }
 :is(.work-link,.explore):is(:hover,:focus-visible) .work-image:is(.art-mizhi,.art-national) > img { transform:scale(1.02); }
 .work-link:focus-visible { outline-offset:6px; }
@@ -440,7 +444,7 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   .work-filter { justify-content:space-between; max-width:420px; gap:5px; margin-top:12px; }
   .work-filter button { font-size:14px; }
   .work-filter button span { display:block; text-align:left; margin:2px 0 0; font-size:14px; }
-  .work-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 16px; }
+  .work-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; }
   .work-grid:has(li:nth-child(5):not([hidden])):has(li:first-child:not([hidden])) > li:first-child { grid-column:1/-1; }
   .work-title { margin-top:8px; font-size:15px; }
   .work-zh { font-size:clamp(12px,9.7cqi,14px); margin-top:3px; text-wrap:balance; }
@@ -472,7 +476,7 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   .identity { gap:14px; }
   .work-filter button { font-size:13px; }
   .jump a,.jump a [lang] { font-size:13px; }
-  .work-grid { column-gap:12px; }
+  .work-grid { column-gap:10px; }
   .more-bio i { width:21px; height:21px; }
   .brand { font-size:18px; }
   .jump { gap:6px; }
@@ -590,14 +594,14 @@ main.wrap:has(.essay) .page-title [lang="zh-CN"] { display:block; margin:14px 0 
 .essay figcaption { font-size:15px; }
 .study-figures { min-width:0; }
 .figure-heading,.figure-steps,.figure-scale { display:flex; align-items:center; }
-.figure-heading { justify-content:space-between; margin:0 0 15px; }
+.figure-heading { justify-content:space-between; flex-wrap:wrap; row-gap:16px; margin:0 0 15px; }
 .figure-heading .kicker { white-space:nowrap; }
 .story .kicker { display:flex; flex-wrap:wrap; column-gap:18px; }
 .story .kicker [lang="zh-CN"] { margin:0; }
 .figure-steps,.figure-scale { color:var(--sub); font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .figure-steps b { color:var(--ink); font-weight:500; }
 .figure-steps button,.study-viewer button { width:40px; height:40px; padding:0; color:var(--accent); font:22px/1 var(--sans); }
-.figure-heading .figure-steps { margin:-8px -8px -8px 0; }
+.figure-heading .figure-steps { margin:-8px 0; }
 .figure-steps button:hover,.study-viewer button:enabled:hover { background:var(--pale); }
 .figure-deck figure + figure { margin-top:30px; }
 .figure-deck figcaption { text-align:left; text-wrap:pretty; line-height:1.55; }
@@ -650,7 +654,6 @@ main.wrap:has(.essay) .page-title [lang="zh-CN"] { display:block; margin:14px 0 
 .study-viewer .viewer-label { line-height:1.45; }
 .study-viewer .viewer-label span { display:block; color:var(--sub); text-wrap:balance; }
 .study-viewer .full-image { white-space:nowrap; }
-html:has(.study-viewer[open]) { overflow:hidden; }
 @media(max-width:600px) {
   #viewer.study-viewer[open] { width:100vw; height:100dvh; padding:4px 8px 10px; border:0; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto auto; }
   .study-viewer form { gap:4px; }

@@ -7,18 +7,27 @@
     menu.setAttribute("aria-expanded", String(open));
     links.classList.toggle("expanded", open);
   };
-  menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true");
+  const menuOpen = () => menu.getAttribute("aria-expanded") === "true";
+  menu.onclick = () => setMenu(!menuOpen());
   links.onclick = () => setMenu(false);
+  const dismissMenu = e => {
+    if (menuOpen() && !menu.contains(e.target) && !links.contains(e.target)) setMenu(false);
+  };
+  document.addEventListener("click", dismissMenu);
+  document.addEventListener("focusin", dismissMenu);
+  matchMedia("(max-width:1060px)").addEventListener("change", () => setMenu(false));
   const input = $("input", finder);
   const results = all(".results a", finder);
-  const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, "");
-  const matches = (e, q) => normalize(e.textContent).includes(normalize(q.trim()));
+  const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, "");
+  const matches = (e, q) => normalize(e.textContent + " " + (e.dataset.keywords || "")).includes(normalize(q.trim()));
   input.oninput = () => {
     results.forEach(a => a.hidden = !matches(a, input.value));
     $("p", finder).hidden = results.some(a => !a.hidden);
+    $(".results", finder).scrollTop = 0;
   };
   input.onkeydown = e => {
-    if (e.key !== "Enter") return;
+    // Let the input method confirm its candidate before Enter follows a result.
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
     e.preventDefault();
     const first = results.find(a => !a.hidden);
     if (first) first.click();
@@ -39,7 +48,10 @@
       e.preventDefault();
       if (!$("dialog[open]")) openFinder();
     }
-    if (e.key === "Escape") setMenu(false);
+    if (e.key === "Escape" && menuOpen()) {
+      setMenu(false);
+      menu.focus({preventScroll:true});
+    }
   });
   all("dialog").forEach(box => box.addEventListener("click", e => {
     if (e.target === box) box.close();
@@ -168,20 +180,26 @@
       let id = location.hash.slice(1);
       try { id = decodeURIComponent(id); } catch (_) {}
       const record = records.find(p => p.id === id);
-      const section = document.getElementById(id)?.matches("[data-group]");
-      filter.value = record || section ? "" : id;
+      const target = document.getElementById(id);
+      // Only a non-anchor fragment is a text query. The skip link uses #main.
+      filter.value = target ? "" : id;
       filter.oninput();
-      if (record) record.scrollIntoView();
-      else if (section) document.getElementById(id).scrollIntoView();
+      if (record || target?.matches("[data-group]")) target.scrollIntoView();
     };
     window.addEventListener("hashchange", locate);
     // Make the target visible before the browser follows the anchor,
     // even if the current fragment is already the selected section.
-    all(".jump a").forEach(link=>link.addEventListener("click",event=>{
-      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-      filter.value="";
-      filter.oninput();
-    }));
+    for (const link of [...all(".jump a"), ...results]) {
+      if (!link.hash || link.pathname !== location.pathname) continue;
+      // Share short titles between the publication filter and the site search.
+      const target = document.getElementById(link.hash.slice(1));
+      if (link.dataset.keywords && target?.matches(".paper")) target.dataset.keywords = link.dataset.keywords;
+      link.addEventListener("click",event=>{
+        if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+        filter.value="";
+        filter.oninput();
+      });
+    }
     locate();
   }
   const viewer = $("#viewer");
