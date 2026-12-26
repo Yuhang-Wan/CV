@@ -1,7 +1,7 @@
 ---
 layout: academic
 title: Intercity flows
-zh: 城际流动
+zh: 中国城际人口流动的<wbr>时空网络动态与多尺度联系规律
 permalink: /flows/
 lab: true
 parent: /research/

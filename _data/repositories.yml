@@ -23,8 +23,8 @@ github_repos:
     title: Academic CV
     kind: 个人学术主页
     kind_en: Academic website
-    description: 用 Jekyll 和结构化书目管理学术主页。论文、项目和学术经历可以在不同页面中复用。
-    en: A personal academic website built with Jekyll. Structured records connect publications, projects and academic experience across the site.
+    description: 中英双语学术主页，围绕人类数据与空间智能展示论文、规划实践和研究图集。中国城际人口流动专题提供流向图和全国统计，米脂古城专题结合论文图解与期刊全文介绍古城自更新。支持站内搜索、图表放大和简历打印。
+    en: A bilingual academic website on human data and spatial intelligence. Explore intercity flows and national statistics, read the illustrated Mizhi study alongside the journal article, or browse publications and planning projects. The site also supports search, zoomable figures and a printable CV.
     tags: [Jekyll, Liquid, BibTeX]
     art: network
     demo: https://yuhang-wan.github.io/CV/

@@ -71,8 +71,8 @@
         {% for p in navigation %}<a href="{{ p.url | relative_url }}">{{ p.title | escape }} · {{ p.zh }}</a>{% endfor %}
         <a href="{{ '/news/' | relative_url }}">News · 学术动态</a>
         {% bibliography --template find-paper --group_by none %}
-        <a href="{{ '/flows/' | relative_url }}">Intercity flows · 城际流动<span>Interactive globe · CSV · 交互研究 · 球面网络</span></a>
-        <a href="{{ '/mizhi/' | relative_url }}">How a historic town renews itself · 古城怎样自更新<span>Visual essay · Mizhi · 可视化专题</span></a>
+        <a href="{{ '/flows/' | relative_url }}">Intercity flows · 中国城际人口流动<span>时空网络动态与多尺度联系规律 · 全国统计</span></a>
+        <a href="{{ '/mizhi/' | relative_url }}">Mizhi Old Town · 米脂古城<span>“社会—空间”视角下古城“自更新”路径与模式探索——以米脂古城为例</span></a>
         <a href="{{ '/projects/' | relative_url }}#software">Open source · 开源项目</a>
         {% for repo in site.data.repositories.github_repos %}<a href="{{ '/projects/' | relative_url }}#repo-{{ repo.name | slugify }}">{{ repo.title }} · {{ repo.kind }}<span>{{ repo.kind_en }} · {{ repo.tags | join: ' / ' }}</span></a>{% endfor %}
         {% for program in site.data.projects.programs %}<a href="{{ '/projects/' | relative_url }}#programs">{{ program.en }}<span lang="zh-CN">{{ program.title }}</span></a>{% endfor %}

@@ -101,7 +101,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   }
   function period(item){
     if(title.parentElement!==$("opening-title"))$("opening-title").append(title);
-    document.title="China Intercity Mobility · 中国城际流动 | Yuhang Wan";
+    document.title=defaultTitle;
     $("map-layers").hidden=false;
     for(const id of ["overview","explorer","profile","walk","more-methods"])$(id).hidden=false;
     if(mode==="festival"&&item.season!=="节前")mode="compare";

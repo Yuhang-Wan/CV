@@ -280,14 +280,20 @@
   }
   function boundaries(g){
     if(!geo)return;
-    const key=[lon,lat,R,cx,cy,W,H,ratio,...Object.values(geo.config)].join();
+    const cityCode=observed&&!national&&!world&&study.cityAreas?.[focus.code]?focus.code:0;
+    const key=[lon,lat,R,cx,cy,W,H,ratio,cityCode,...Object.values(geo.config)].join();
     if(mapKey!==key){
+      if(observed){
+        $("municipal-layer").hidden=!cityCode;
+        $("geo-tools").querySelector(".geo-support").textContent=cityCode&&geo.config.cities?
+          "亮蓝色为所选市域 · 2024 年行政区划":"国际地理参照 · 仅展示中国城际联系";
+      }
       if(mapCanvas.width!==base.width||mapCanvas.height!==base.height){
         mapCanvas.width=base.width;mapCanvas.height=base.height;
         mapPen.setTransform(ratio,0,0,ratio,0,0);
       }
       mapPen.clearRect(0,0,W,H);
-      geo.draw(mapPen,W,H,cx,cy,R,lon,lat);
+      geo.draw(mapPen,W,H,cx,cy,R,lon,lat,false,cityCode);
       geo.labels(mapPen,W,H,cx,cy,R,lon,lat);
       mapKey=key;
     }
@@ -429,9 +435,15 @@
   }
   function studyTab(i){
     const rec=study.findings[i];
+    const [heading,headingZh]=[
+      ["Stable city ranks and a rising share of nearby travel","城市位序稳定，近邻联系份额上升"],
+      ["Regional networks retain more of the Spring Festival shift","春节前后的流向变化在区域尺度上保留更多"],
+      ["Weekly patterns persist beyond the ten leading city pairs","剔除十对主要城市后，周内节律仍然存在"],
+      ["Cross-province flows on the last day of a holiday","假期末日跨省净流的梯度与旋度构成"]
+    ][i];
     Array.from($("study-tabs").children).forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
-    const zh=node("span",null,rec.cn);zh.lang="zh-CN";
-    $("study-title").replaceChildren(rec.en,zh);
+    const zh=node("span",null,headingZh);zh.lang="zh-CN";
+    $("study-title").replaceChildren(heading,zh);
     $("study-en").textContent=rec.text;
     $("study-cn").textContent=rec.note;
     $("study-figure").hidden=!rec.figure;
@@ -442,7 +454,7 @@
     $("figure-preview").hidden=!rec.figure||i===1||i===3;
     renderFinding(i,study,node,$);
     if(i===1)showRates();
-    else if(!$("figure-preview").hidden){$("study-image").alt=rec.cn;$("study-image").src=rec.figure;}
+    else if(!$("figure-preview").hidden){$("study-image").alt=headingZh;$("study-image").src=rec.figure;}
   }
   function initStudy(){
     document.querySelector('#obs-info a[href="#method"]').onclick=()=>{$("method").open=true;};
