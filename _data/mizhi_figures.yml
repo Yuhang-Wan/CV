@@ -1,0 +1,50 @@
+# Source figure numbers and printed pages are independent of the gallery order.
+- file: tian2024gucheng.png
+  source: journal
+  number: "12"
+  page: 93
+  en: How self-renewal works in Mizhi
+  zh: 米脂古城“自更新”的内构联系
+  alt: Community, services, housing and regional ties in Mizhi · 社群融入、功能扎根、社区培育与角色响应的内在联系
+- file: mizhi/socio-spatial.jpg
+  number: "2.4"
+  page: 21
+  en: Society, space and self-renewal
+  zh: “社会—空间”视角下的古城自更新路径
+  alt: How social change and adaptation of historic spaces interact · 社会结构演进与历史空间调适相互作用，促成古城自更新
+- file: mizhi/core-spaces.jpg
+  number: "2.5"
+  page: 23
+  en: Core spaces and the spaces that support them
+  zh: “核心空间—配套空间”系统的互构体系
+  alt: Links between core and supporting spaces in historic and modern districts · 历史城区与现代城区的核心空间、配套空间及其对社会需求的响应
+- file: mizhi/pathways.jpg
+  number: "4.1"
+  page: 45
+  en: Paths to self-renewal in Mizhi
+  zh: 米脂古城的自更新路径
+  alt: The roles of residents, local organizations and services in renewal · 社群、组织和历史空间在米脂古城自更新中的作用与路径
+- file: mizhi/households.jpg
+  number: "4.19"
+  page: 58
+  en: Farming, work and schooling across generations
+  zh: 米脂新生代农民家庭“半工半耕伴读”的社会空间分工
+  alt: How three generations share farming, paid work and schooling across Mizhi · 祖辈、父辈和子辈在乡镇、县城与米脂古城之间的分工
+- file: mizhi/resources.jpg
+  number: "4.23"
+  page: 62
+  en: Spatial resources and the right to development
+  zh: “空间资源—发展权利”导向下米脂古城自更新
+  alt: How costs, schooling and employment shape moves into and out of the old town · 居住成本、子女教育与务工机会如何影响家庭迁入、扎根和迁出
+- file: mizhi/community.jpg
+  number: "5.1"
+  page: 69
+  en: Local services and the value of location
+  zh: “功能+社区”充分提升古城的资源与区位价值
+  alt: Services within and around the old town connect residential communities · 古城内部、交界处和临界处的功能与邻近居住社区的联通
+- file: mizhi/region.jpg
+  number: "5.2"
+  page: 70
+  en: The old town, the city and the wider region
+  zh: “古城—城市—区域”相互联通，促进古城在现代社会的可持续
+  alt: Flows connecting the resources and functions of the old town to the city and region · 资源与功能通过流动联系古城、城市和区域

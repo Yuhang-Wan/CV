@@ -1,7 +1,14 @@
 # Natural file size, then the optional display rectangle in source pixels.
-# Keep the full map including legends. Only trim the ruled edges on the diagrams.
+# Keep maps and legends intact. In the Mizhi figures, omit only outer whitespace.
 mizhi-structure.jpg: {width: 6101, height: 3064, x: 232, y: 307, w: 5754, h: 2380}
 tian2024gucheng.png: {width: 1343, height: 1254, x: 0, y: 0, w: 1343, h: 1246}
+mizhi/socio-spatial.jpg: {width: 4580, height: 2772, x: 96, y: 0, w: 4400, h: 2772}
+mizhi/core-spaces.jpg: {width: 7680, height: 4320, x: 704, y: 448, w: 6224, h: 3424}
+mizhi/pathways.jpg: {width: 6441, height: 4320, x: 80, y: 320, w: 6361, h: 3560}
+mizhi/households.jpg: {width: 4377, height: 2543}
+mizhi/resources.jpg: {width: 7680, height: 4320, x: 1160, y: 40, w: 5420, h: 4230}
+mizhi/community.jpg: {width: 7680, height: 4320, x: 1720, y: 300, w: 4820, h: 3316}
+mizhi/region.jpg: {width: 7680, height: 4320, x: 728, y: 478, w: 4580, h: 3328}
 wan2025thesis.png: {width: 1685, height: 984, x: 6, y: 78, w: 1672, h: 812}
 wan2026informalmobility.png: {width: 2125, height: 2149}
 wan2026shuangqi.png: {width: 1729, height: 1407}
