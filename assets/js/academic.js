@@ -185,18 +185,126 @@
     locate();
   }
   const viewer = $("#viewer");
-  if (viewer) all("[data-zoom]").forEach(a => a.onclick = e => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
+  const study = $(".study-figures");
+  const figures = study ? all("[data-figure]", study) : [];
+  const twoDigits = n => String(n).padStart(2,"0");
+  let current = 0;
+  let returnToGallery = false;
+  const showFigure = a => {
     const frame = $(".figure-window",a).cloneNode(true);
     const img = $("img",frame);
     img.loading = "eager";
     const ratio = Number(frame.dataset.ratio) || (img.width / img.height || 1);
-    frame.style.width = "min(86vw,"+(ratio*72)+"vh)";
-    $(".zoomed-figure",viewer).replaceChildren(frame);
+    const stage = $(".zoomed-figure",viewer);
+    stage.replaceChildren(frame);
     $(".full-image", viewer).href = a.href;
-    viewer.showModal();
+    if (study) {
+      const figure = a.closest("figure");
+      const steps = $(".figure-steps",viewer);
+      steps.hidden = !study.contains(figure);
+      $("span",steps).textContent = twoDigits(current+1)+" / "+twoDigits(figures.length);
+      const label = $(".viewer-label",viewer);
+      const titles = all("figcaption > span",figure);
+      if (titles.length) label.replaceChildren(...titles.map(el=>el.cloneNode(true)));
+      else label.textContent = img.alt;
+      frame.style.setProperty("--ratio",ratio);
+      // The page loads small previews. Request full resolution only inside the viewer.
+      img.src = a.href;
+      let zoom = 1;
+      const resize = (factor,event) => {
+        const box = stage.getBoundingClientRect(), old = frame.getBoundingClientRect();
+        const x = ((event?.clientX ?? box.left+box.width/2) - old.left) / old.width;
+        const y = ((event?.clientY ?? box.top+box.height/2) - old.top) / old.height;
+        zoom = factor===1 ? 1 : Math.min(8,Math.max(1,zoom*factor));
+        frame.style.setProperty("--zoom",zoom);
+        frame.classList.toggle("enlarged",zoom>1);
+        $('[data-scale="1"]',viewer).textContent = zoom+"×";
+        $('[data-scale="0.5"]',viewer).disabled = zoom===1;
+        $('[data-scale="2"]',viewer).disabled = zoom===8;
+        stage.scrollLeft = zoom===1 ? 0 : x*frame.offsetWidth-stage.clientWidth/2;
+        stage.scrollTop = zoom===1 ? 0 : y*frame.offsetHeight-stage.clientHeight/2;
+      };
+      all("[data-scale]",viewer).forEach(btn=>btn.onclick=()=>resize(+btn.dataset.scale));
+      frame.onclick = event => resize(zoom===1 ? 2 : 1,event);
+      resize(1);
+    } else {
+      frame.style.width = "min(86vw,"+(ratio*72)+"vh)";
+    }
+    if (!viewer.open) viewer.showModal();
+  };
+  if (viewer) all("[data-zoom]").forEach(a => a.onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    returnToGallery = study?.contains(a);
+    showFigure(a);
   });
+  if (figures.length) {
+    const strip = $(".figure-strip",study);
+    const buttons = figures.map((fig,i) => {
+      const frame = $(".figure-window",fig);
+      frame.style.setProperty("--ratio",frame.dataset.ratio);
+      const thumb = frame.cloneNode(true);
+      $("img",thumb).alt = "";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.title = all("figcaption > span",fig).map(el=>el.textContent).join(" / ");
+      btn.setAttribute("aria-label",btn.title);
+      btn.onclick = () => select(i);
+      btn.append(thumb);
+      strip.append(btn);
+      return btn;
+    });
+    const select = index => {
+      current = (index + figures.length) % figures.length;
+      figures.forEach((fig,i) => {
+        fig.hidden = i !== current;
+        buttons[i].setAttribute("aria-pressed",String(i===current));
+        buttons[i].tabIndex = i===current ? 0 : -1;
+      });
+      $(".figure-steps b",study).textContent = twoDigits(current+1);
+      if (viewer.open) showFigure($("[data-zoom]",figures[current]));
+    };
+    for (const root of [study,viewer]) {
+      all("[data-step]",root).forEach(btn=>btn.onclick=()=>select(current+Number(btn.dataset.step)));
+      root.addEventListener("keydown",e=>{
+        if (e.altKey || e.ctrlKey || e.metaKey || $(".figure-steps",root).hidden) return;
+        const index = {ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:figures.length-1}[e.key];
+        if (index===undefined) return;
+        e.preventDefault();
+        const stayOnFigure = e.target.matches("[data-zoom]");
+        select(index);
+        if (strip.contains(e.target)) buttons[current].focus({preventScroll:true});
+        if (stayOnFigure) $("[data-zoom]",figures[current]).focus({preventScroll:true});
+      });
+    }
+    // Keep vertical scrolling and pinch gestures native on small screens.
+    let start;
+    study.addEventListener("touchstart",e=>{
+      start = e.touches.length===1 && e.target.closest("[data-zoom]") ? e.touches[0] : null;
+    },{passive:true});
+    study.addEventListener("touchend",e=>{
+      if (!start) return;
+      const end = e.changedTouches[0], dx = end.clientX-start.clientX;
+      if (Math.abs(dx)>45 && Math.abs(dx)>1.5*Math.abs(end.clientY-start.clientY)) select(current-Math.sign(dx));
+      start = null;
+    },{passive:true});
+    all("[data-related]").forEach(btn=>{
+      const index = figures.findIndex(fig=>fig.dataset.figure===btn.dataset.related);
+      if (index<0) return;
+      btn.hidden = false;
+      btn.onclick = () => {
+        select(index);
+        showFigure($("[data-zoom]",figures[current]));
+      };
+    });
+    viewer.addEventListener("close",()=>{
+      if (returnToGallery) $("[data-zoom]",figures[current]).focus({preventScroll:true});
+      returnToGallery = false;
+    });
+    select(0);
+    study.classList.add("ready");
+    strip.hidden = $(".figure-steps",study).hidden = false;
+  }
   // Load the paper only on request. Both PDFs also work as direct links.
   const reader = $("#paper-reader");
   if (reader && navigator.pdfViewerEnabled !== false && !matchMedia("(pointer:coarse)").matches) {
