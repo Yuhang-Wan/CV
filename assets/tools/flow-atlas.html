@@ -350,12 +350,12 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
       secondBase.height=otherView.height=view.height;
       for(const pen of [otherCtx,secondBase.getContext("2d")])pen.setTransform(ratio,0,0,ratio,0,0);
     }
-    if(observed)fit();
+    if(observed||summaryOnly)fit();
     redraw();
   }
   const canSee=([x,y,z])=>z>=0||(x-cx)**2+(y-cy)**2>R*R+1;
   function redraw(){
-    if(!W||!H||!focus)return;
+    if(!W||!H||(!focus&&!summaryOnly))return;
     cx=W/2;cy=H/2;R=min(W,H)*.425*zoom;
     primary=sideB?chosen.filter(r=>r.a):chosen;
     drawLinks(g,primary);
@@ -364,7 +364,7 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
   }
   function drawLinks(g,chosen){
     g.clearRect(0,0,W,H);
-    if(observed){
+    if(observed||summaryOnly){
       g.fillStyle="#071222";g.fillRect(0,0,W,H);
       boundaries(g);
     }else{
@@ -374,8 +374,8 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
     for(const [p,c] of [[0,"#123a71"],[.6,"#0a264d"],[.835,"#0a2144"],[.86,"#245791"],[.863,"#287dd366"],[1,"#386ae900"]])glow.addColorStop(p,c);
     g.fillStyle=glow;g.fillRect(0,0,W,H);
     }
-    g.lineWidth=.72;g.strokeStyle=observed?"#649bd52a":"#78d4ff49";g.beginPath();
-    for(const line of (observed&&zoom>6?regionalGrid:grid)){
+    g.lineWidth=.72;g.strokeStyle=(observed||summaryOnly)?"#649bd52a":"#78d4ff49";g.beginPath();
+    for(const line of ((observed||summaryOnly)&&geo&&!geo.config.grid?[]:observed&&zoom>6&&!world?regionalGrid:grid)){
       let down=false;
       for(const v of line){
         const [x,y,z]=project(v);
@@ -386,6 +386,7 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
     }
     g.stroke();
     g.strokeStyle="#63caff88";g.lineWidth=1.25;g.beginPath();g.arc(cx,cy,R,0,2*PI);g.stroke();
+    if(summaryOnly)return;
     const ordered=observed?[...chosen].reverse():chosen;
     for(const route of ordered){
       const line=route.path.map(project);
@@ -423,7 +424,7 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
       }
     }
     const selected=observed&&chosen.find(e=>e.other.id===partner)?.other;
-    const labels=[focus,hover,selected,...chosen.slice(0,W<420?7:W<550?9:12).map(s=>s.other)];
+    const labels=observed&&zoom<1.55?[focus,hover]:[focus,hover,selected,...chosen.slice(0,W<420?7:W<550?9:12).map(s=>s.other)];
     const used=[];
     g.font=labelFont;
     for(const n of new Set(labels)){
@@ -488,7 +489,7 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
   }
   function play(){
     cancelAnimationFrame(frame);last=0;
-    if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(loop);
+    if(!summaryOnly&&!paused&&visible&&!document.hidden)frame=requestAnimationFrame(loop);
     $("orbit-play").textContent=paused?"▶":"Ⅱ";
     $("orbit-play").title=paused?"Play / 播放":"Pause / 暂停";
     $("orbit-play").setAttribute("aria-label",$("orbit-play").title);
@@ -498,47 +499,36 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
   // part of the public build, the portable source or the sample CSV.
   const catalog=location.protocol==="file:"&&$("obs-toolbar")?window.localObservations:null;
   let observed=null;
-  // Supplemental layers are resolved only by the local, file-based preview.
-  const study = catalog && window.localStudy;
+  // The web edition receives four aggregate findings and a geographic basemap.
+  const study=catalog?window.localStudy:$("obs-toolbar")&&window.atlasResults;
+  const summaryOnly=!!study&&!catalog;
+  let world=false;
   const zones = study?.groups || {};
   let national=false, partner=null, annual=true, windowData=new Map();
   const mapCanvas=document.createElement('canvas');
   const mapPen=mapCanvas.getContext('2d');
   let mapKey="";
-  const geography=study?.paths.map(([code,path])=>({
-    code,points:path.map(([x,y])=>vector(x*rad,y*rad))
-  }));
-  function boundaries(g) {
-    if(!observed||!geography)return;
-    const key=[lon,lat,R,cx,cy,W,H,ratio].join();
-    if(key!==mapKey){
-      mapKey=key;
-      mapCanvas.width=base.width;mapCanvas.height=base.height;
-      const pen=mapPen;
-      pen.setTransform(ratio,0,0,ratio,0,0);
-      pen.lineJoin="round";
-      const sx=sin(lon),cx0=cos(lon),sy=sin(lat),cy0=cos(lat);
-      const pilot=zoom>7 ? 0.7 : 1.3;
-      for(const shape of geography){
-        const p=shape.points;
-        let lastX=-Infinity,lastY=-Infinity,down=false;
-        pen.beginPath();
-        for(let j=0;j<p.length;j++){
-          const v=p[j],z=v[0]*sx+v[2]*cx0;
-          if(z*cy0+v[1]*sy<0){down=false;continue;}
-          const x=cx+R*(v[0]*cx0-v[2]*sx);
-          const y=cy-R*(v[1]*cy0-z*sy);
-          if(!down){pen.moveTo(x,y);down=true;}
-          else if(j<p.length-1 && Math.abs(x-lastX)+Math.abs(y-lastY)<pilot)continue;
-          else pen.lineTo(x,y);
-          lastX=x;lastY=y;
-        }
-        if(shape.code) {
-          pen.fillStyle="#102540";pen.fill();
-        }
-        pen.strokeStyle=shape.code?"#3d6085":"#6986a8";
-        pen.lineWidth=shape.code ? .74 : .95;pen.stroke();
+  const geo=study&&window.atlasGeography?createAtlasMap(window.atlasGeography,study):null;
+  if(geo)for(const button of $("geo-tools").querySelectorAll("[data-layer]")){
+    const key=button.dataset.layer;
+    button.onclick=()=>{
+      geo.config[key]=!geo.config[key];
+      button.setAttribute("aria-pressed",String(geo.config[key]));
+      redraw();
+    };
+  }
+  function boundaries(g){
+    if(!geo)return;
+    const key=[lon,lat,R,cx,cy,W,H,ratio,...Object.values(geo.config)].join();
+    if(mapKey!==key){
+      if(mapCanvas.width!==base.width||mapCanvas.height!==base.height){
+        mapCanvas.width=base.width;mapCanvas.height=base.height;
+        mapPen.setTransform(ratio,0,0,ratio,0,0);
       }
+      mapPen.clearRect(0,0,W,H);
+      geo.draw(mapPen,W,H,cx,cy,R,lon,lat);
+      geo.labels(mapPen,W,H,cx,cy,R,lon,lat);
+      mapKey=key;
     }
     g.drawImage(mapCanvas,0,0,W,H);
   }
@@ -546,14 +536,17 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
     return !zones[a.code]||!zones[b.code] ? null : zones[a.code]===zones[b.code];
   }
   let cityLimit="12";
-  function setView(all){
+  function setView(all,globe=false){
+    world=globe;
+    $("national-view").setAttribute("aria-pressed",String(all&&!world));
+    $("world-view").setAttribute("aria-pressed",String(world));
+    if(summaryOnly){$("local-view").setAttribute("aria-pressed","false");fit();redraw();return;}
     if(national!==all){
       if(all)cityLimit=$("obs-limit").value;
       $("obs-limit").value=all?"371":cityLimit;
     }
     national=all;
     $("local-view").setAttribute("aria-pressed",String(!all));
-    $("national-view").setAttribute("aria-pressed",String(all));
     update(true);
   }
   // Reuse the compact directional table. Its rows are sorted by origin and
@@ -680,18 +673,19 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
     $("study-title").replaceChildren(rec.en,zh);
     $("study-en").textContent=rec.text;
     $("study-cn").textContent=rec.note;
-    $("study-figure").href=$("figure-preview").href=rec.figure;
+    $("study-figure").hidden=!rec.figure;
+    if(rec.figure)$("study-figure").href=$("figure-preview").href=rec.figure;
     if(rec.num)$("study-figure").firstChild.nodeValue="Open Fig. "+rec.num+" ";
     if($("holiday-table"))$("holiday-table").hidden=i!==3;
     $("retention").hidden=i!==1;
-    $("figure-preview").hidden=i===1||i===3;
+    $("figure-preview").hidden=!rec.figure||i===1||i===3;
+    renderFinding(i,study,node,$);
     if(i===1)showRates();
-    else if(i!==3){$("study-image").alt=rec.cn;$("study-image").src=rec.figure;}
+    else if(!$("figure-preview").hidden){$("study-image").alt=rec.cn;$("study-image").src=rec.figure;}
   }
   function initStudy(){
     document.querySelector('#obs-info a[href="#method"]').onclick=()=>{$("method").open=true;};
     $("local-view").onclick=()=>setView(false);
-    $("national-view").onclick=()=>setView(true);
     $("obs-zone").onchange=()=>{range();update(true);};
     $("partner").onchange=()=>setPartner(+$("partner").value);
     $("swap").onclick=()=>{
@@ -733,12 +727,16 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
     const regions=new Set(assigned).size,unassigned=catalog.points.length-assigned.length;
     $("coverage-en").textContent=regions+" regions cover "+assigned.length+" units. "+unassigned+" remain unassigned.";
     $("coverage-zh").textContent=regions+" 区覆盖 "+assigned.length+" 个单元，另 "+unassigned+" 个单元无当年区属。";
+    initFindings();
+  }
+  function initFindings(){
     study.findings.forEach((r,i)=>{
       const button=node("button",null,r.tab+" "),zh=node("span",null,r.zh);
       zh.lang="zh-CN";button.append(zh);
       button.type="button";button.onclick=()=>studyTab(i);$("study-tabs").append(button);
     });
     $("metric").onchange=showRates;
+    buildHolidayBars(study,$,node);
     studyTab(1);
   }
 
@@ -772,6 +770,7 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
       $("city-lookup").hidden=$("map-tools").hidden=$("map-note").hidden=false;
       $("sample-help").hidden=true;
       $("findings").hidden=!study;
+      $("geo-tools").hidden=!geo;
       $("atlas").classList.add("measured");
     }
     observed=item;
@@ -837,6 +836,12 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
   function fit(){
     stopWheel();
     if(!W||!H)return;
+    if((observed||summaryOnly)&&world){lon=104*rad;lat=30*rad;zoom=1;return;}
+    if(summaryOnly){
+      lon=105*rad;lat=35*rad;
+      zoom=clamp(min((W-20)/1.12,(H-100)/.82)/(min(W,H)*.425),1,2.75);
+      return;
+    }
     lon=focus.x*rad;lat=focus.y*rad;
     if(observed&&national){
       lon=104*rad;lat=30*rad;
@@ -897,6 +902,7 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
       $("pair-content").hidden=partner==null;
       $("pair-empty").hidden=partner!=null;
       if(refresh)compare();
+      $("layer-city").textContent=focus.name;
       $("map-note").textContent=focus.name+" · "+(inward?"In / 流入":"Out / 流出");
       $("map-note").title="Arrow keys or drag to rotate / 方向键或拖动旋转";
       $("note-b").textContent=$("map-note").textContent;
@@ -937,6 +943,7 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
     observed=sideB=null;sideBEdges=[];
     if(catalog){
       report?.suspend();
+      $("geo-tools").hidden=true;
       $("atlas").classList.remove("split-view");
       $("orbit-b").hidden=$("columns-ab").hidden=true;
       $("obs-toolbar").classList.add("sample");
@@ -997,7 +1004,12 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
   }
   $("plus").onclick=()=>{stopWheel();zoomAt(min(500,zoom*1.3),0,0);};
   $("minus").onclick=()=>{stopWheel();zoomAt(max(.65,zoom/1.3),0,0);};
-  $("center").onclick=()=>{if(observed)setView(false);else select(focus);};
+  if($("map-tools")){
+    $("national-view").onclick=()=>setView(true);
+    $("world-view").onclick=()=>setView(true,true);
+    $("world-view").hidden=!geo;
+  }
+  $("center").onclick=()=>{if(summaryOnly)setView(true,world);else if(observed)setView(false);else select(focus);};
   $("orbit-play").onclick=()=>{paused=!paused;play();};
   function bindCamera(view){
     view.addEventListener("wheel",e=>{
@@ -1092,7 +1104,21 @@ h1{font-size:clamp(22px,4vw,36px)} h1 span{font-size:.62em;font-weight:400}
   $("restore").onclick=()=>{pending++;load(parse(demo),true);$("file-note").textContent="Simulation restored. / 已恢复模拟数据";};
   motion.addEventListener("change",e=>{if(e.matches){paused=true;play();}});
   document.addEventListener("visibilitychange",play);
-  if(!initCatalog())load(parse(demo),true);
+  if(summaryOnly){
+    mountSummary($);
+    initFindings();
+    setView(true);
+    const deepLink=()=>{
+      const id=location.hash.slice(1);
+      if(id==="holiday-table")studyTab(3);
+      if(id==="method")$("method").open=true;
+      if(["holiday-table","explorer","method","findings"].includes(id)){
+        requestAnimationFrame(()=>$(id==="holiday-table"?"findings":id).scrollIntoView({block:"start",behavior:"instant"}));
+      }
+    };
+    window.addEventListener("hashchange",deepLink);
+    deepLink();
+  }else if(!initCatalog())load(parse(demo),true);
   size();play();
   new ResizeObserver(size).observe(view);
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;play();}).observe(view.closest(".twin-maps")||view);

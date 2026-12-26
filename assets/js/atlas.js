@@ -1,4 +1,297 @@
 (() => {
+// Orthographic basemap. Topology stays in geographic coordinates until the camera moves.
+function createAtlasMap(raw,study) {
+  const tau=2*Math.PI,rad=Math.PI/180;
+  const xyz=(x,y)=>[Math.cos(y*rad)*Math.sin(x*rad),Math.sin(y*rad),Math.cos(y*rad)*Math.cos(x*rad)];
+  function shape(coords,code){
+    const points=coords.map(p=>xyz(p[0],p[1]));
+    // A bounding sphere rejects off-screen islands before we project individual vertices.
+    const first=points[0];
+    let radius=0;
+    for(const p of points)radius=Math.max(radius,Math.hypot(p[0]-first[0],p[1]-first[1],p[2]-first[2]));
+    return {points,radius,code,coords};
+  }
+  function unpack(s){
+    const buf=new DataView(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),out=[];
+    let i=0;
+    while(i<buf.byteLength){
+      const size=buf.getUint16(i,true),code=buf.getUint8(i+2),coords=[];i+=3;
+      for(let j=0;j<size;j++,i+=4)coords.push([buf.getInt16(i,true)/160,buf.getInt16(i+2,true)/160]);
+      out.push(shape(coords,code));
+    }
+    return out;
+  }
+  const land=unpack(raw.land),water=unpack(raw.lakes),rivers=unpack(raw.rivers);
+  const home=study?.paths?study.paths.map(([c,p])=>shape(p,c)):unpack(raw.provinces);
+  const contextOnly=!study.paths;
+  const names=raw.countries.map(([x,y,en,zh,rank])=>({v:xyz(x,y),en,zh,rank}));
+  const places=raw.capitals.map(([x,y,en,rank])=>({v:xyz(x,y),en,rank}));
+  if(contextOnly){
+    names.unshift({v:xyz(101,36),en:"CHINA",zh:"中国",rank:1,home:true});
+    places.unshift({v:xyz(116.4,39.9),en:"Beijing",rank:1});
+  }
+  const config={borders:true,water:true,labels:true,grid:true};
+  function draw(g,W,H,X,Y,R,lon,lat,mini=false){
+    const sx=Math.sin(lon),cx=Math.cos(lon),sy=Math.sin(lat),cy=Math.cos(lat);
+    const rel=(p)=>[p[0]*cx-p[2]*sx,(p[0]*sx+p[2]*cx)*sy-p[1]*cy,(p[0]*sx+p[2]*cx)*cy+p[1]*sy];
+    const angle=(x,y)=>Math.atan2(y,x);
+    const epsilon=mini?1.1:R>2200 ? .55:.83;
+    const pen=(ring,fill,stroke,width)=>{
+      const {points,radius}=ring;
+      const [u,v,z]=rel(points[0]);
+      if(z < -radius||Math.abs(X+u*R)>W+R*radius||X+u*R < -R*radius||Y+v*R < -R*radius||Y+v*R>H+R*radius||R*radius<.26)return;
+      let start=0;
+      if(z<0){
+        while(start<points.length&&rel(points[start])[2]<0)start++;
+        if(start===points.length)return;
+      }
+      // Close a polygon along the visible limb, never through the back of the globe.
+      g.beginPath();
+      let lx=-Infinity,ly=-Infinity,lastX,lastY,lastZ,exit=null;
+      const first=fill?start:0,end=fill?first+points.length:first+points.length-1;
+      for(let k=first;k<=end;k++){
+        const p=points[k%points.length],b=p[0]*sx+p[2]*cx;
+        const x=p[0]*cx-p[2]*sx,y=b*sy-p[1]*cy,d=b*cy+p[1]*sy;
+        if(k>first&&(lastZ<0)!==(d<0)){
+          const f=lastZ/(lastZ-d),a=angle(lastX+f*(x-lastX),lastY+f*(y-lastY));
+          if(d<0){
+            g.lineTo(X+R*Math.cos(a),Y+R*Math.sin(a));exit=a;
+          }else{
+            if(fill&&exit!==null){
+              const turn=Math.atan2(Math.sin(a-exit),Math.cos(a-exit));
+              g.arc(X,Y,R,exit,exit+turn,turn<0);
+            }else g.moveTo(X+R*Math.cos(a),Y+R*Math.sin(a));
+            exit=null;lx=-Infinity;
+          }
+        }
+        if(d>=0){
+          const x1=X+x*R,y1=Y+y*R;
+          if(k===first)g.moveTo(x1,y1);
+          else if(k===end||Math.abs(x1-lx)+Math.abs(y1-ly)>epsilon)g.lineTo(x1,y1);
+          else continue;
+          lx=x1;ly=y1;
+        }
+        lastX=x;lastY=y;lastZ=d;
+      }
+      if(fill){g.closePath();g.fillStyle=fill;g.fill();}
+      if(stroke){g.lineWidth=width;g.strokeStyle=stroke;g.stroke();}
+    };
+    g.save();g.lineJoin="round";g.lineCap="round";
+    g.beginPath();g.arc(X,Y,R,0,tau);g.clip();
+    const sea=g.createRadialGradient(X,Y,0,X,Y,R);
+    sea.addColorStop(0,"#071726");sea.addColorStop(.8,"#071321");sea.addColorStop(1,"#0c2134");
+    g.fillStyle=sea;g.fillRect(0,0,W,H);
+    for(const r of land)pen(r,r.code?"#112a47":mini?"#0f2234":"#162c3e",config.borders?(mini?"#23394d":"#506778"):"#162c3e",mini ? .6:.86);
+    for(const r of home)pen(r,r.code?(mini?"#0d2136":contextOnly?"#164776":"#102a47"):null,config.borders?(r.code?(contextOnly?"#5792be":"#41617f"):"#728fa7"):null,r.code ? .78:1.15);
+    if(config.water){
+      for(const r of water)pen(r,"#06172b","#35607b",.58);
+      if(R>270)for(const r of rivers)pen(r,null,mini?"#24516f":contextOnly?"#4785a9":R>1450?"#29658a":"#2c5778",R>1600?1.12:.7);
+    }
+    g.restore();
+    return rel;
+  }
+  function labels(g,W,H,X,Y,R,lon,lat){
+    if(!config.labels)return;
+    const sx=Math.sin(lon),cx=Math.cos(lon),sy=Math.sin(lat),cy=Math.cos(lat);
+    const blocked=[];
+    function drawName(p,city){
+      const [a,b,c]=p.v,u=a*sx+c*cx,depth=u*cy+b*sy;
+      if(depth<.25)return;
+      const x=X+R*(a*cx-c*sx),y=Y+R*(u*sy-b*cy);
+      if(y<59||y>H-70||x<14||x>W-14)return;
+      const small=R<480,size=city?13:small?12:14;
+      const str=city?p.en:(p.zh&&R>820&&W>495?p.en+" · "+p.zh:p.en);
+      g.font=(city?"400 ":"500 ")+size+'px "Segoe UI",Arial,"Microsoft YaHei",sans-serif';
+      const width=g.measureText(str).width+10;
+      if(x-width/2<5||x+width/2>W-5||blocked.some(([a,b,w])=>Math.abs(x-a)<(w+width)/2+4&&Math.abs(y-b)<25))return;
+      blocked.push([x,y,width]);
+      if(city){g.fillStyle="#82b1c6";g.beginPath();g.arc(x,y+9,2,0,tau);g.fill();}
+      g.lineWidth=3;g.strokeStyle="#091525bf";g.strokeText(str,x,y);
+      g.fillStyle=p.home?"#fff":city?"#86a6b8":"#a2b9c9";g.fillText(str,x,y);
+    }
+    g.save();g.textAlign="center";
+    if(contextOnly&&R>470)drawName(places[0],true);
+    for(const p of names)if(p.rank<=(R<350?2:R<660?4:8))drawName(p,false);
+    if(R>470)for(const p of places)if(p.rank<=(R<1000?2:6))drawName(p,true);
+    g.restore();
+  }
+  return {draw,labels,config};
+}
+
+function buildHolidayBars(study,$,node){
+  const panel=$("holiday-table");
+  const h=node("h3","","Gradient share ");
+  const zh=(el,text)=>{const tag=node("span","",text);tag.lang="zh-CN";el.append(tag);};
+  zh(h,"梯度流占比");panel.append(h);
+  const key=node("p","hol-key");
+  key.append(node("span","","Penultimate / 倒数第二天"),node("span","","Final / 最后一天"));
+  panel.append(key);
+  for(const rec of study.holiday){
+    const row=node("div","holiday-row");
+    const caption=node("div","scale-line");
+    const name=node("span","",rec.en+" ");zh(name,rec.zh);
+    const changes=node("small","changes");
+    changes.append(node("b","","Gradient 梯度 "+rec.delta.toFixed(2)),node("b","curl","Curl 旋度 +"+rec.curl.toFixed(2)));
+    caption.append(name,changes);
+    row.append(caption);
+    for(const v of [rec.before,rec.after]){
+      const line=node("div","hol-line"),track=node("div","bar-track"),bar=node("span");
+      bar.style.width=v+"%";track.append(bar);
+      line.append(track,node("span","",v.toFixed(2)+"%"));row.append(line);
+    }
+    panel.append(row);
+  }
+  panel.append(node("p","chart-tip","2022–2026 means · Bars show gradient shares. Changes in percentage points. / 五年均值，条形为梯度占比，梯度与旋度变化均以百分点计。表 6-10"));
+}
+
+// Reuse the local globe's camera and layer controls without loading or simulating routes.
+function mountSummary($){
+  const atlas=$("atlas"),opening=$("overview"),scene=$("panorama"),map=$("explorer");
+  atlas.classList.add("summary-atlas");
+  $("opening-title").append(document.querySelector("h1.page-title"));
+  $("span-years").textContent="2019–2026";
+  $("n-cities").textContent="371";
+  $("n-periods").textContent="32";
+  $("n-regions").textContent="55";
+  const [read,notes]=opening.querySelectorAll(".opening-links a");
+  read.href="#findings";read.innerHTML='Read the findings <span lang="zh-CN">研究结果</span>';
+  notes.href="#method";notes.innerHTML='Data &amp; methods <span lang="zh-CN">数据与方法</span>';
+  notes.onclick=()=>{$("method").open=true;};
+  opening.querySelector(".atlas-index").hidden=true;
+  opening.hidden=map.hidden=false;
+  const enlarge=$("enlarge-scene");
+  map.replaceChildren($("sphere").closest(".orbit"));
+  scene.replaceChildren(map);
+  map.querySelector(".orbit-buttons").append(enlarge);
+  function toggleLarge(on){
+    scene.classList.toggle("large-map",on);
+    enlarge.setAttribute("aria-pressed",String(on));
+    enlarge.title=on?"Close map / 退出全屏":"Full screen / 全屏";
+    enlarge.setAttribute("aria-label",enlarge.title);
+  }
+  enlarge.onclick=()=>toggleLarge(!scene.classList.contains("large-map"));
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&scene.classList.contains("large-map")){
+      toggleLarge(false);enlarge.focus({preventScroll:true});
+    }
+  });
+  $("center").title="Reset view / 复位";
+  $("center").setAttribute("aria-label",$("center").title);
+  $("national-view").title="China / 全国";
+  $("sphere").setAttribute("aria-label","Study area. Drag or use arrow keys to rotate. Scroll to zoom. 研究范围，拖拽或按方向键旋转，滚轮缩放。");
+  $("map-tools").hidden=$("geo-tools").hidden=false;
+  $("layer-city").textContent="Study area · China";
+  atlas.querySelector(".geo-support").textContent="中国研究范围 · 底图仅作参照";
+  $("sample-flag").innerHTML="Scroll to zoom · Drag to rotate<br><span lang='zh-CN'>滚轮缩放 · 拖动旋转</span>";
+  for(const el of [$("local-view"),$("orbit-play"),$("sample-help"),atlas.querySelector(".atlas-stage"),atlas.querySelector(".local-csv")])el.hidden=true;
+  $("findings").hidden=false;
+  const notesPanel=$("method");
+  const en=document.createElement("p"),cn=document.createElement("p");
+  en.textContent="The overview covers 371 units in China and 32 observation windows from 2019 to 2026. Each year includes two windows around Spring Festival, one in June and one in October. We divide the Amap driving index by the national total for the day. A direction needs observations on at least 9 of 14 days to enter a window average. Coverage changed in late 2021.";
+  cn.lang="zh-CN";
+  cn.textContent="研究覆盖中国 371 个单元。2019—2026 年每年取春节前后、六月、十月四个窗口，共 32 期。高德实驾指数按当日全网总量归一化，每一方向在 14 天中至少可见 9 天才计入窗口均值。2021 年末观测口径有变化。";
+  const scope=document.createElement("p"),scopeZh=document.createElement("p");
+  scope.textContent="Each chart uses its own fixed sample, as indicated. Regions follow the dominant two-way driving-intention links in 2019. The seven-year retention rate is the ratio of mean reallocation after aggregation to that before aggregation. Holiday results compare individual days. The index measures driving activity and cannot be converted into counts of people.";
+  scopeZh.lang="zh-CN";
+  scopeZh.textContent="各图采用各自标注的固定可比样本。联系区依据 2019 年双向驾车意愿的主导联系划分。七年保留率为归区后与归区前重配量的均值之比。节假日比较以单日为单位。实驾指数不能换算为人数。资料来自博士论文阶段性研究，第 4、6、8 章。";
+  notesPanel.replaceChildren(notesPanel.querySelector("summary"),en,cn,scope,scopeZh,$("map-attribution"));
+  $("geo-tools").after($("findings"),notesPanel);
+  // Keep the self-contained CSV demo available separately.
+  const tool=document.querySelector(".lab-links a[download]");
+  const demo=tool.cloneNode(false);
+  demo.removeAttribute("download");
+  demo.innerHTML='Try a CSV <span lang="zh-CN">用自己的数据试一试</span> ↗';
+  demo.target="_blank";demo.rel="noopener";tool.before(demo);
+}
+
+// The dots below count observations. They encode neither individual locations nor dates.
+function renderFinding(i,study,node,$){
+  const host=$("study-extra");
+  host.replaceChildren();
+  host.hidden=i===3;
+  if(host.hidden)return;
+  function heading(en,zh){
+    const h=node("h3",null,en+" "),cn=node("span",null,zh);
+    cn.lang="zh-CN";h.append(cn);host.append(h);
+  }
+  function note(en,zh){
+    const p=node("p","chart-tip",en),cn=node("span",null,zh);
+    cn.lang="zh-CN";p.append(cn);host.append(p);
+  }
+  function tally(n,first,next=0){
+    const dots=node("div","dot-count"+(n<100?" week-count":""));
+    dots.setAttribute("aria-hidden","true");
+    for(let j=0;j<n;j++)dots.append(node("i",j<first?"steady":j<first+next?"returning":""));
+    host.append(dots);
+  }
+  function key(n,en,zh,cls){
+    const row=node("div","tally-row "+cls),cn=node("span","",zh);
+    cn.lang="zh-CN";row.append(node("b","",n),node("span","",en),cn);host.append(row);
+  }
+  if(i===0){
+    heading("Top five destinations","前五位跨省去向");
+    tally(254,40,66);
+    key(40,"Unchanged every year","逐年相同","steady");
+    key(66,"Same at both ends, changed in between","首尾相同，期间有变","returning");
+    key(148,"Different in 2019 and 2026","首尾不同","");
+    note("One dot per city in a separate 254-city sample. Outbound trips across provinces, 5–18 June each year, 100 to under 1,600 km.",
+         "另取 254 城，每点一城。每年 6 月 5—18 日，比较 100 至不足 1,600 公里的跨省流出去向名单。");
+  }else if(i===1){
+    heading("Retention by year","逐年区际保留率");
+    const graph=node("div","year-plot");
+    const field=node("div","year-field");
+    const ns="http://www.w3.org/2000/svg";
+    const svg=document.createElementNS(ns,"svg");
+    svg.setAttribute("viewBox","0 0 700 200");svg.setAttribute("preserveAspectRatio","none");
+    svg.setAttribute("aria-hidden","true");
+    // A fixed 0–100 scale gives both curves the same baseline as the paired bars.
+    for(const level of [100,50,0]){
+      const axis=node("span","year-rule",level+"%");
+      axis.style.top=(100-level)+"%";field.append(axis);
+    }
+    for(const s of study.regions){
+      const line=document.createElementNS(ns,"polyline");
+      line.setAttribute("points",s.byYear.map((y,k)=>(50+k*100)+","+(200-y*2)).join(" "));
+      line.setAttribute("vector-effect","non-scaling-stroke");svg.append(line);
+    }
+    field.append(svg);graph.append(field);
+    const legend=node("div","year-readout");
+    legend.setAttribute("aria-live","polite");
+    const controls=[];
+    function point(k){
+      const a=study.regions[0].byYear[k].toFixed(2)+"%",b=study.regions[1].byYear[k].toFixed(2)+"%";
+      legend.replaceChildren(node("b",null,2020+k),node("span",null,"Spring Festival 春节 "+a),node("span",null,"Jun–Oct 六至十月 "+b));
+      controls.forEach((el,j)=>el.setAttribute("aria-pressed",String(j===k)));
+    }
+    for(let k=0;k<7;k++){
+      const button=node("button","year-hit");
+      button.type="button";button.style.left=(100*k/7)+"%";
+      const a=study.regions[0].byYear[k],b=study.regions[1].byYear[k];
+      button.setAttribute("aria-label",(2020+k)+" · Spring Festival 春节 "+a.toFixed(2)+"% · June to October 六至十月 "+b.toFixed(2)+"%");
+      for(const v of [a,b]){
+        const marker=node("i");marker.style.top=100-v+"%";button.append(marker);
+      }
+      button.append(node("span","",20+k));
+      button.onclick=button.onfocus=button.onpointerenter=()=>point(k);
+      field.append(button);controls.push(button);
+    }
+    point(6);
+    host.append(legend,graph);
+    note("Select a year to compare the two transitions. The lines always show retention after grouping both ends.",
+      "选择年份查看两组数值。折线固定展示起终点均归区后的保留率，与上方可切换的指标分开。");
+  }else{
+    heading("Saturday to Sunday","从周六到周日");
+    const strip=node("div","pair-shift");
+    strip.append(node("span","","51.17%"),node("span","","48.83%"));host.append(strip);
+    note("Ten pairs (left) and the other 6,930 (right), by mean contribution to squared changes in normalized direction.",
+         "左侧为十对城市，右侧为其余 6,930 对，按归一化流向变化平方和的平均贡献划分。");
+    tally(56,55);
+    key("55/56","Closer to the previous Sunday","更接近上周日","steady");
+    note("Each dot represents one ordinary Sunday after excluding the ten pairs. Dots are grouped by outcome.",
+         "去掉这十对后，每点代表一个普通周日，按比较结果排列。");
+  }
+}
+
 // The dashboard is mounted only when the two verified local data files are available.
 function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,openWindow,
                               showCity,showPair,getPeriod,getDirection,showFinding}){
@@ -504,26 +797,6 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   addEventListener("scroll",updateStory,{passive:true});addEventListener("resize",updateStory);
   setChapter(0);
   const panel=$("holiday-table");
-  panel.append(subhead("Gradient share","梯度流占比"));
-  const key=node("p","hol-key");
-  key.append(node("span","","Penultimate / 倒数第二天"),node("span","","Final / 最后一天"));
-  panel.append(key);
-  for(const rec of study.holiday){
-    const row=node("div","holiday-row");
-    const caption=node("div","scale-line");
-    const name=node("span","",rec.en+" ");zh(name,rec.zh);
-    const changes=node("small","changes");
-    changes.append(node("b","","Gradient 梯度 "+rec.delta.toFixed(2)),node("b","curl","Curl 旋度 +"+rec.curl.toFixed(2)));
-    caption.append(name,changes);
-    row.append(caption);
-    for(const v of [rec.before,rec.after]){
-      const line=node("div","hol-line"),track=node("div","bar-track"),bar=node("span");
-      bar.style.width=v+"%";track.append(bar);
-      line.append(track,node("span","",v.toFixed(2)+"%"));row.append(line);
-    }
-    panel.append(row);
-  }
-  panel.append(node("p","chart-tip","2022–2026 means · Bars show gradient shares. Changes in percentage points. / 五年均值，条形为梯度占比，梯度与旋度变化均以百分点计。表 6-10"));
   const holiday=node("button","go-study","Spring Festival · two 14-day windows / 春节前后各 14 天 ↑");
   holiday.onclick=()=>{setMode("festival");scrollTo("explorer");};holiday.type="button";panel.append(holiday);
   const title=document.querySelector(".lab-page h1.page-title"),defaultTitle=document.title;
@@ -662,12 +935,12 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
       secondBase.height=otherView.height=view.height;
       for(const pen of [otherCtx,secondBase.getContext("2d")])pen.setTransform(ratio,0,0,ratio,0,0);
     }
-    if(observed)fit();
+    if(observed||summaryOnly)fit();
     redraw();
   }
   const canSee=([x,y,z])=>z>=0||(x-cx)**2+(y-cy)**2>R*R+1;
   function redraw(){
-    if(!W||!H||!focus)return;
+    if(!W||!H||(!focus&&!summaryOnly))return;
     cx=W/2;cy=H/2;R=min(W,H)*.425*zoom;
     primary=sideB?chosen.filter(r=>r.a):chosen;
     drawLinks(g,primary);
@@ -676,7 +949,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   }
   function drawLinks(g,chosen){
     g.clearRect(0,0,W,H);
-    if(observed){
+    if(observed||summaryOnly){
       g.fillStyle="#071222";g.fillRect(0,0,W,H);
       boundaries(g);
     }else{
@@ -686,8 +959,8 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     for(const [p,c] of [[0,"#123a71"],[.6,"#0a264d"],[.835,"#0a2144"],[.86,"#245791"],[.863,"#287dd366"],[1,"#386ae900"]])glow.addColorStop(p,c);
     g.fillStyle=glow;g.fillRect(0,0,W,H);
     }
-    g.lineWidth=.72;g.strokeStyle=observed?"#649bd52a":"#78d4ff49";g.beginPath();
-    for(const line of (observed&&zoom>6?regionalGrid:grid)){
+    g.lineWidth=.72;g.strokeStyle=(observed||summaryOnly)?"#649bd52a":"#78d4ff49";g.beginPath();
+    for(const line of ((observed||summaryOnly)&&geo&&!geo.config.grid?[]:observed&&zoom>6&&!world?regionalGrid:grid)){
       let down=false;
       for(const v of line){
         const [x,y,z]=project(v);
@@ -698,6 +971,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     }
     g.stroke();
     g.strokeStyle="#63caff88";g.lineWidth=1.25;g.beginPath();g.arc(cx,cy,R,0,2*PI);g.stroke();
+    if(summaryOnly)return;
     const ordered=observed?[...chosen].reverse():chosen;
     for(const route of ordered){
       const line=route.path.map(project);
@@ -735,7 +1009,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
       }
     }
     const selected=observed&&chosen.find(e=>e.other.id===partner)?.other;
-    const labels=[focus,hover,selected,...chosen.slice(0,W<420?7:W<550?9:12).map(s=>s.other)];
+    const labels=observed&&zoom<1.55?[focus,hover]:[focus,hover,selected,...chosen.slice(0,W<420?7:W<550?9:12).map(s=>s.other)];
     const used=[];
     g.font=labelFont;
     for(const n of new Set(labels)){
@@ -800,7 +1074,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   }
   function play(){
     cancelAnimationFrame(frame);last=0;
-    if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(loop);
+    if(!summaryOnly&&!paused&&visible&&!document.hidden)frame=requestAnimationFrame(loop);
     $("orbit-play").textContent=paused?"▶":"Ⅱ";
     $("orbit-play").title=paused?"Play / 播放":"Pause / 暂停";
     $("orbit-play").setAttribute("aria-label",$("orbit-play").title);
@@ -810,47 +1084,36 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   // part of the public build, the portable source or the sample CSV.
   const catalog=location.protocol==="file:"&&$("obs-toolbar")?window.localObservations:null;
   let observed=null;
-  // Supplemental layers are resolved only by the local, file-based preview.
-  const study = catalog && window.localStudy;
+  // The web edition receives four aggregate findings and a geographic basemap.
+  const study=catalog?window.localStudy:$("obs-toolbar")&&window.atlasResults;
+  const summaryOnly=!!study&&!catalog;
+  let world=false;
   const zones = study?.groups || {};
   let national=false, partner=null, annual=true, windowData=new Map();
   const mapCanvas=document.createElement('canvas');
   const mapPen=mapCanvas.getContext('2d');
   let mapKey="";
-  const geography=study?.paths.map(([code,path])=>({
-    code,points:path.map(([x,y])=>vector(x*rad,y*rad))
-  }));
-  function boundaries(g) {
-    if(!observed||!geography)return;
-    const key=[lon,lat,R,cx,cy,W,H,ratio].join();
-    if(key!==mapKey){
-      mapKey=key;
-      mapCanvas.width=base.width;mapCanvas.height=base.height;
-      const pen=mapPen;
-      pen.setTransform(ratio,0,0,ratio,0,0);
-      pen.lineJoin="round";
-      const sx=sin(lon),cx0=cos(lon),sy=sin(lat),cy0=cos(lat);
-      const pilot=zoom>7 ? 0.7 : 1.3;
-      for(const shape of geography){
-        const p=shape.points;
-        let lastX=-Infinity,lastY=-Infinity,down=false;
-        pen.beginPath();
-        for(let j=0;j<p.length;j++){
-          const v=p[j],z=v[0]*sx+v[2]*cx0;
-          if(z*cy0+v[1]*sy<0){down=false;continue;}
-          const x=cx+R*(v[0]*cx0-v[2]*sx);
-          const y=cy-R*(v[1]*cy0-z*sy);
-          if(!down){pen.moveTo(x,y);down=true;}
-          else if(j<p.length-1 && Math.abs(x-lastX)+Math.abs(y-lastY)<pilot)continue;
-          else pen.lineTo(x,y);
-          lastX=x;lastY=y;
-        }
-        if(shape.code) {
-          pen.fillStyle="#102540";pen.fill();
-        }
-        pen.strokeStyle=shape.code?"#3d6085":"#6986a8";
-        pen.lineWidth=shape.code ? .74 : .95;pen.stroke();
+  const geo=study&&window.atlasGeography?createAtlasMap(window.atlasGeography,study):null;
+  if(geo)for(const button of $("geo-tools").querySelectorAll("[data-layer]")){
+    const key=button.dataset.layer;
+    button.onclick=()=>{
+      geo.config[key]=!geo.config[key];
+      button.setAttribute("aria-pressed",String(geo.config[key]));
+      redraw();
+    };
+  }
+  function boundaries(g){
+    if(!geo)return;
+    const key=[lon,lat,R,cx,cy,W,H,ratio,...Object.values(geo.config)].join();
+    if(mapKey!==key){
+      if(mapCanvas.width!==base.width||mapCanvas.height!==base.height){
+        mapCanvas.width=base.width;mapCanvas.height=base.height;
+        mapPen.setTransform(ratio,0,0,ratio,0,0);
       }
+      mapPen.clearRect(0,0,W,H);
+      geo.draw(mapPen,W,H,cx,cy,R,lon,lat);
+      geo.labels(mapPen,W,H,cx,cy,R,lon,lat);
+      mapKey=key;
     }
     g.drawImage(mapCanvas,0,0,W,H);
   }
@@ -858,14 +1121,17 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     return !zones[a.code]||!zones[b.code] ? null : zones[a.code]===zones[b.code];
   }
   let cityLimit="12";
-  function setView(all){
+  function setView(all,globe=false){
+    world=globe;
+    $("national-view").setAttribute("aria-pressed",String(all&&!world));
+    $("world-view").setAttribute("aria-pressed",String(world));
+    if(summaryOnly){$("local-view").setAttribute("aria-pressed","false");fit();redraw();return;}
     if(national!==all){
       if(all)cityLimit=$("obs-limit").value;
       $("obs-limit").value=all?"371":cityLimit;
     }
     national=all;
     $("local-view").setAttribute("aria-pressed",String(!all));
-    $("national-view").setAttribute("aria-pressed",String(all));
     update(true);
   }
   // Reuse the compact directional table. Its rows are sorted by origin and
@@ -992,18 +1258,19 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     $("study-title").replaceChildren(rec.en,zh);
     $("study-en").textContent=rec.text;
     $("study-cn").textContent=rec.note;
-    $("study-figure").href=$("figure-preview").href=rec.figure;
+    $("study-figure").hidden=!rec.figure;
+    if(rec.figure)$("study-figure").href=$("figure-preview").href=rec.figure;
     if(rec.num)$("study-figure").firstChild.nodeValue="Open Fig. "+rec.num+" ";
     if($("holiday-table"))$("holiday-table").hidden=i!==3;
     $("retention").hidden=i!==1;
-    $("figure-preview").hidden=i===1||i===3;
+    $("figure-preview").hidden=!rec.figure||i===1||i===3;
+    renderFinding(i,study,node,$);
     if(i===1)showRates();
-    else if(i!==3){$("study-image").alt=rec.cn;$("study-image").src=rec.figure;}
+    else if(!$("figure-preview").hidden){$("study-image").alt=rec.cn;$("study-image").src=rec.figure;}
   }
   function initStudy(){
     document.querySelector('#obs-info a[href="#method"]').onclick=()=>{$("method").open=true;};
     $("local-view").onclick=()=>setView(false);
-    $("national-view").onclick=()=>setView(true);
     $("obs-zone").onchange=()=>{range();update(true);};
     $("partner").onchange=()=>setPartner(+$("partner").value);
     $("swap").onclick=()=>{
@@ -1045,12 +1312,16 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     const regions=new Set(assigned).size,unassigned=catalog.points.length-assigned.length;
     $("coverage-en").textContent=regions+" regions cover "+assigned.length+" units. "+unassigned+" remain unassigned.";
     $("coverage-zh").textContent=regions+" 区覆盖 "+assigned.length+" 个单元，另 "+unassigned+" 个单元无当年区属。";
+    initFindings();
+  }
+  function initFindings(){
     study.findings.forEach((r,i)=>{
       const button=node("button",null,r.tab+" "),zh=node("span",null,r.zh);
       zh.lang="zh-CN";button.append(zh);
       button.type="button";button.onclick=()=>studyTab(i);$("study-tabs").append(button);
     });
     $("metric").onchange=showRates;
+    buildHolidayBars(study,$,node);
     studyTab(1);
   }
 
@@ -1084,6 +1355,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
       $("city-lookup").hidden=$("map-tools").hidden=$("map-note").hidden=false;
       $("sample-help").hidden=true;
       $("findings").hidden=!study;
+      $("geo-tools").hidden=!geo;
       $("atlas").classList.add("measured");
     }
     observed=item;
@@ -1149,6 +1421,12 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   function fit(){
     stopWheel();
     if(!W||!H)return;
+    if((observed||summaryOnly)&&world){lon=104*rad;lat=30*rad;zoom=1;return;}
+    if(summaryOnly){
+      lon=105*rad;lat=35*rad;
+      zoom=clamp(min((W-20)/1.12,(H-100)/.82)/(min(W,H)*.425),1,2.75);
+      return;
+    }
     lon=focus.x*rad;lat=focus.y*rad;
     if(observed&&national){
       lon=104*rad;lat=30*rad;
@@ -1209,6 +1487,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
       $("pair-content").hidden=partner==null;
       $("pair-empty").hidden=partner!=null;
       if(refresh)compare();
+      $("layer-city").textContent=focus.name;
       $("map-note").textContent=focus.name+" · "+(inward?"In / 流入":"Out / 流出");
       $("map-note").title="Arrow keys or drag to rotate / 方向键或拖动旋转";
       $("note-b").textContent=$("map-note").textContent;
@@ -1249,6 +1528,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     observed=sideB=null;sideBEdges=[];
     if(catalog){
       report?.suspend();
+      $("geo-tools").hidden=true;
       $("atlas").classList.remove("split-view");
       $("orbit-b").hidden=$("columns-ab").hidden=true;
       $("obs-toolbar").classList.add("sample");
@@ -1309,7 +1589,12 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   }
   $("plus").onclick=()=>{stopWheel();zoomAt(min(500,zoom*1.3),0,0);};
   $("minus").onclick=()=>{stopWheel();zoomAt(max(.65,zoom/1.3),0,0);};
-  $("center").onclick=()=>{if(observed)setView(false);else select(focus);};
+  if($("map-tools")){
+    $("national-view").onclick=()=>setView(true);
+    $("world-view").onclick=()=>setView(true,true);
+    $("world-view").hidden=!geo;
+  }
+  $("center").onclick=()=>{if(summaryOnly)setView(true,world);else if(observed)setView(false);else select(focus);};
   $("orbit-play").onclick=()=>{paused=!paused;play();};
   function bindCamera(view){
     view.addEventListener("wheel",e=>{
@@ -1404,7 +1689,21 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   $("restore").onclick=()=>{pending++;load(parse(demo),true);$("file-note").textContent="Simulation restored. / 已恢复模拟数据";};
   motion.addEventListener("change",e=>{if(e.matches){paused=true;play();}});
   document.addEventListener("visibilitychange",play);
-  if(!initCatalog())load(parse(demo),true);
+  if(summaryOnly){
+    mountSummary($);
+    initFindings();
+    setView(true);
+    const deepLink=()=>{
+      const id=location.hash.slice(1);
+      if(id==="holiday-table")studyTab(3);
+      if(id==="method")$("method").open=true;
+      if(["holiday-table","explorer","method","findings"].includes(id)){
+        requestAnimationFrame(()=>$(id==="holiday-table"?"findings":id).scrollIntoView({block:"start",behavior:"instant"}));
+      }
+    };
+    window.addEventListener("hashchange",deepLink);
+    deepLink();
+  }else if(!initCatalog())load(parse(demo),true);
   size();play();
   new ResizeObserver(size).observe(view);
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;play();}).observe(view.closest(".twin-maps")||view);
