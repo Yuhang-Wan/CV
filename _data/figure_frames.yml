@@ -1,5 +1,6 @@
 # Natural file size, then the optional display rectangle in source pixels.
 # Keep the full map including legends. Only trim the ruled edges on the diagrams.
+mizhi-structure.jpg: {width: 6101, height: 3064, x: 232, y: 307, w: 5754, h: 2380}
 tian2024gucheng.png: {width: 1343, height: 1254, x: 0, y: 0, w: 1343, h: 1246}
 wan2025thesis.png: {width: 1685, height: 984, x: 6, y: 78, w: 1672, h: 812}
 wan2026informalmobility.png: {width: 2125, height: 2149}

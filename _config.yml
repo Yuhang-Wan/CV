@@ -316,7 +316,7 @@ sass:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
-  exclude: ["robots.txt", "assets/js/atlas.js", "assets/tools/flow-atlas.html", "_pages/tool.html", "assets/js/flow.js", "assets/js/academic.js", "assets/js/search/*.js", "assets/libs/**/*"]
+  exclude: ["robots.txt", "assets/atlas/*.js", "assets/css/atlas.css", "assets/css/academic.css", "assets/js/atlas.js", "assets/tools/flow-atlas.html", "_pages/tool.html", "assets/js/flow.js", "assets/js/academic.js", "assets/js/search/*.js", "assets/libs/**/*"]
   uglifier_args:
     harmony: true
 

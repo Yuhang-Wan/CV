@@ -503,26 +503,6 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   addEventListener("scroll",updateStory,{passive:true});addEventListener("resize",updateStory);
   setChapter(0);
   const panel=$("holiday-table");
-  panel.append(subhead("Gradient share","梯度流占比"));
-  const key=node("p","hol-key");
-  key.append(node("span","","Penultimate / 倒数第二天"),node("span","","Final / 最后一天"));
-  panel.append(key);
-  for(const rec of study.holiday){
-    const row=node("div","holiday-row");
-    const caption=node("div","scale-line");
-    const name=node("span","",rec.en+" ");zh(name,rec.zh);
-    const changes=node("small","changes");
-    changes.append(node("b","","Gradient 梯度 "+rec.delta.toFixed(2)),node("b","curl","Curl 旋度 +"+rec.curl.toFixed(2)));
-    caption.append(name,changes);
-    row.append(caption);
-    for(const v of [rec.before,rec.after]){
-      const line=node("div","hol-line"),track=node("div","bar-track"),bar=node("span");
-      bar.style.width=v+"%";track.append(bar);
-      line.append(track,node("span","",v.toFixed(2)+"%"));row.append(line);
-    }
-    panel.append(row);
-  }
-  panel.append(node("p","chart-tip","2022–2026 means · Bars show gradient shares. Changes in percentage points. / 五年均值，条形为梯度占比，梯度与旋度变化均以百分点计。表 6-10"));
   const holiday=node("button","go-study","Spring Festival · two 14-day windows / 春节前后各 14 天 ↑");
   holiday.onclick=()=>{setMode("festival");scrollTo("explorer");};holiday.type="button";panel.append(holiday);
   const title=document.querySelector(".lab-page h1.page-title"),defaultTitle=document.title;

@@ -18,6 +18,15 @@
     <button id="obs-return" type="button" hidden>Restore Amap / 回到实驾数据</button>
   </div>
   {% include lab/reference.liquid %}
+  <div id="geo-tools" hidden>
+    <div><span class="map-key"></span><span id="layer-city"></span> <span class="geo-support" lang="zh-CN">国际地理参照 · 仅展示中国城际联系</span></div>
+    <div class="layers" role="group" aria-label="Basemap layers / 地理图层">
+      <button type="button" data-layer="borders" aria-pressed="true">Borders <span lang="zh-CN">界线</span></button>
+      <button type="button" data-layer="water" aria-pressed="true">Water <span lang="zh-CN">河湖</span></button>
+      <button type="button" data-layer="labels" aria-pressed="true">Places <span lang="zh-CN">地名</span></button>
+      <button type="button" data-layer="grid" aria-pressed="true">Grid <span lang="zh-CN">经纬网</span></button>
+    </div>
+  </div>
   {% endif %}
   <div class="atlas-stage">
     {% if page.lab %}<div class="twin-maps">{% endif %}
@@ -28,6 +37,7 @@
       <div id="map-tools" class="segments" role="group" aria-label="View / 观察范围" hidden>
         <button id="local-view" type="button" aria-pressed="true">City <span lang="zh-CN">城市</span></button>
         <button id="national-view" title="Fit China and show all qualifying links / 全国视角显示全部达标联系" type="button" aria-pressed="false">China <span lang="zh-CN">全国</span></button>
+        <button id="world-view" type="button" aria-pressed="false">World <span lang="zh-CN">世界</span></button>
       </div>
       <div id="map-note" hidden></div>
       {% endif %}
@@ -65,7 +75,7 @@
   </div>
   {% if page.lab %}
   <div id="obs-info" hidden>
-    <p class="split-explain">Links ranked by the larger share. Common line scale · B − A in ‰ · — insufficient observations.<br><span lang="zh-CN">按两期中较大份额筛选、排序，两图线宽标尺一致。差值为 B 减 A（‰），横线表示观测不足。</span></p>
+    <p class="split-explain">Links ranked by the larger share. Common line scale · B − A in ‰ when both values are available.<br><span lang="zh-CN">按两期中较大份额筛选、排序，两图线宽标尺一致。差值为 B 减 A（‰），仅两期均有数值时计算。</span></p>
     <div id="cross-coverage" hidden>Coverage changed in late 2021. <span lang="zh-CN">两期跨越 2021 年末的观测口径变化，差值需谨慎解读。</span></div>
     <div class="reading-line">
       <span id="obs-window"></span>
@@ -131,6 +141,7 @@
             <p id="region-note"></p>
           </div>
           <div id="holiday-table" hidden></div>
+          <div id="study-extra" hidden></div>
           <a id="figure-preview" target="_blank" rel="noopener" hidden><img id="study-image" alt=""></a>
         </div>
       </div>
@@ -140,6 +151,7 @@
       <p>Each direction shows its mean share of the daily national Amap driving index in ‰ over observed days. At least 9 of 14 days must be visible. These shares do not count people. CNY marks the Spring Festival. Coverage changed in late 2021. The arcs connect reference points and do not trace roads.</p>
       <p lang="zh-CN">高德实驾指数先除以当日全网总量，再对各方向可见日求平均，单位为千分比。每窗 14 天，至少可见 9 天才显示。缺测不填零，份额不能换算为人数。2021 年末观测口径有变化。弧线连接城市参考点，未描绘实际行车路线。</p>
       <p id="study-source" hidden>Regional membership uses the 2019 driving-intention partition. <b id="coverage-en"></b> The comparison chart uses all eligible links for the selected pair, independent of map filters. National findings use fixed samples from the thesis.<span lang="zh-CN">联系区沿用 2019 年双向驾车意愿的对称主导流法分区。<b id="coverage-zh"></b>双向比较独立于地图筛选。全国结果使用论文的固定样本，来自第 4、6、8 章。底图依据项目内 2024 年省级行政区划资料，供本机读图。</span></p>
+      <p id="map-attribution">Basemap adapted from <a rel="noopener" href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/" target="_blank">Natural Earth 1:50m ↗</a>. Borders and place names provide geographic context. Mobility observations cover China only.<br><span lang="zh-CN">世界行政界线、地名和河湖依据 Natural Earth 数据简化绘制，用于地理参照。城际流动观测仅覆盖中国研究单元。</span></p>
       <div id="more-methods" hidden>
         <p>On the overview, each origin shows up to three leading destinations. The 2019 regions link each assigned unit to its strongest two-way driving-intention partner. Colours repeat. These are memberships, not administrative boundaries.</p>
         <p lang="zh-CN">总览图每座城市至多显示前三位流出去向。联系区按 2019 年全年双向驾车意愿的首位伙伴划分，分组色可重复，仅示意成员关系，不绘制行政边界以外的区界。</p>

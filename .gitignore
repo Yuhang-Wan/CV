@@ -15,3 +15,10 @@ vendor
 # 本地素材，不需要上传到仓库
 pic/
 wyh.jpg
+
+# Local research databases and generated series must never be published.
+/assets/atlas/*
+!/assets/atlas/world.js
+!/assets/atlas/results.js
+**/local-observations.js
+**/study.js

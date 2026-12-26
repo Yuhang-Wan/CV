@@ -38,12 +38,12 @@ hero: home
   <div class="bio-clip">
     <div class="wrap bio-extra">
       <div class="bio-pair">
-        <div lang="en"><p>His work on human data examines mobility, urban–rural dual residence and how social groups use space, with particular attention to low- and middle-income groups, inequality and spatial segregation. His work on spatial intelligence covers small-world networks, spatial modeling and simulation, county-level urbanization and robot-friendly cities.</p></div>
-        <div lang="zh-CN"><p>在人类数据方面，关注人口空间流动、城乡双栖与社群特定的“行为—空间”规律，尤其关注中低收入人群、不平等与空间隔离。在空间智能方面，研究小世界模型、空间建模与模拟、县域城镇化和机器人友好城市。</p></div>
+        <div lang="en"><p>He studies human mobility, urban–rural dual residence and how different social groups use space. He pays particular attention to low- and middle-income groups, inequality and spatial segregation. His work on spatial intelligence covers small-world networks, spatial modeling and simulation, and robot urbanization.</p></div>
+        <div lang="zh-CN"><p>在人类数据方面，关注人类流动、城乡双栖与社群特定的“行为—空间”规律，尤其关注中低收入人群、不平等与空间隔离。在空间智能方面，研究小世界模型、空间建模与模拟和机器人城市化。</p></div>
       </div>
       <div class="bio-pair">
-        <div lang="en"><p>He was named a University-Level Outstanding Graduate of Xi'an University of Architecture and Technology, and his master's thesis was selected as a University-Level Outstanding Master's Thesis.</p></div>
-        <div lang="zh-CN"><p>曾获西安建筑科技大学校级优秀毕业生、优秀硕士学位论文。</p></div>
+        <div lang="en"><p>He was named a University-Level Outstanding Graduate of Xi'an University of Architecture and Technology, and his master's thesis was selected as a University-Level Outstanding Master's Thesis. He also received the Doctoral Academic Scholarship.</p></div>
+        <div lang="zh-CN"><p>曾获西安建筑科技大学校级优秀毕业生、优秀硕士学位论文。另获博士研究生学业奖学金。</p></div>
       </div>
       <div class="bio-pair">
         <div lang="en"><p>He has published three papers, all selected by CNKI Academic Essentials (January–June 2026) as High-PCSI, Highly-Cited, and Highly-Downloaded articles. He has presented at the Bowang Youth Forum of Northwest University (2024), the Doctoral Student Forum of the School of Architecture, Tsinghua University (2026), and the International Conference on Urban Science and Intelligence (ICUSI 2026).</p></div>

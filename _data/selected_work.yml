@@ -10,14 +10,16 @@
   zh: 米脂古城
   en: Mizhi Old Town
   href: /mizhi/
-  art: terra
+  art: mizhi
+  image: mizhi-structure.jpg
 - group: code
   repo: musee
 - group: paper
   zh: 非正规流动
   en: Informal Mobility
   paper: wan2026informalmobility
-  art: market
+  art: informal
+  image: wan2026informalmobility.png
 - group: paper
   zh: 介观空间识别
   en: Mesoscale Mapping

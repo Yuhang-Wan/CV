@@ -25,9 +25,7 @@
       <li data-category="{{ item.group }}">
         <a class="work-link" href="{{ link }}">
           <div class="work-image art-{{ item.art | default: item.repo | default: item.paper }}" aria-hidden="true">
-            {% if item.art == 'market' %}{% include market-art.liquid %}
-            {% elsif item.art == 'terra' %}{% include terra-art.liquid %}
-            {% elsif item.repo %}{% include repo-art.liquid repo=repo %}
+            {% if item.repo %}{% include repo-art.liquid repo=repo %}
             {% else %}<img src="{{ item.image | prepend: '/assets/img/publication_preview/' | relative_url }}" alt="" decoding="async">
             {% endif %}
           </div>

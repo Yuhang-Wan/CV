@@ -36,7 +36,7 @@ parent: /visualizations/
     <p lang="en">The 2025 thesis examines self-organization. Read the changing social structure above alongside the historic space below. The red plane represents a conceptual transition, with no numerical threshold specified.</p>
     <p lang="zh-CN">2025 年的硕士论文把问题推进到“自组织”。读下图时，可以从上方的人群结构和发展需求开始，再看下方的历史空间。中间红色平面表示论文讨论的临界状态，它是一个理论概念，图中没有给出量化阈值。</p>
     <figure>
-      <a href="{{ '/assets/img/publication_preview/wan2025thesis.png' | relative_url }}" data-zoom>{% include figure-window.liquid file='wan2025thesis.png' alt='A conceptual model of social and spatial change · 社会结构变化与历史空间更新概念示意' lazy=true %}</a>
+      <a href="{{ '/assets/img/publication_preview/mizhi-structure.jpg' | relative_url }}" data-zoom>{% include figure-window.liquid file='mizhi-structure.jpg' alt='A conceptual model of social and spatial change · 社会结构变化与历史空间更新概念示意' lazy=true %}</a>
       <figcaption>Fig. 2　Social change and the renewal of historic space<br><span lang="zh-CN">图 2　社会结构变化与历史空间更新</span>　<a href="{{ '/publications/' | relative_url }}#wan2025thesis">Yuhang Wan · Master’s thesis · 2025 ↗ <span lang="zh-CN">万雨杭 · 硕士学位论文</span></a></figcaption>
     </figure>
   </section>
