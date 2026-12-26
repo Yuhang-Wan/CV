@@ -869,6 +869,7 @@
     mountSummary($);
     initFindings();
     setView(true);
+    mountFlowPlate($,setView);
     const deepLink=()=>{
       const id=location.hash.slice(1);
       if(id==="holiday-table")studyTab(3);

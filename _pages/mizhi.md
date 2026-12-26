@@ -8,6 +8,22 @@ parent: /visualizations/
 <article class="essay">
   <p lang="en" class="essay-lead">Who uses the courtyards, finds work nearby and chooses to stay? In Mizhi, everyday decisions connect households and streets to the wider region.</p>
   <p lang="zh-CN">一座古城里，谁在使用院落，谁能找到工作，谁愿意留下来？从米脂出发，沿着居民的日常生活，看看社区、街巷和更大区域之间的联系。</p>
+  <section class="journal" aria-label="Journal article / 期刊论文">
+    <div class="kicker"><span>Urban Planning Forum</span> <span lang="zh-CN">城市规划学刊</span> <span>2024 (6) · 87–95</span></div>
+    <h2 lang="zh-CN">“社会—空间”视角下古城<span>“自更新”</span>路径与模式探索<wbr><span>——以米脂古城为例</span></h2>
+    <p class="journal-authors"><span>Darui Tian &amp; Yuhang Wan</span> <span lang="zh-CN">田达睿、万雨杭</span></p>
+    <div class="actions">
+      <button class="button" type="button" aria-controls="paper-reader" aria-expanded="false" hidden>
+        <span>Read full text <span lang="zh-CN">展开全文</span> ↓</span>
+        <span hidden>Close reader <span lang="zh-CN">收起全文</span> ↑</span>
+      </button>
+      <a id="journal-pdf" href="https://upforum.wupen.org/Assets/userfiles/files/issues/2024n/2024-6/41-英文-“社会—空间”视角下古城“自更新”路径与模式探索——以米脂古城为例.pdf" target="_blank" rel="noopener noreferrer">English PDF <span lang="zh-CN">英文全文</span> ↗</a>
+      <a href="https://upforum.wupen.org/Data/View/1084?lang=1" target="_blank" rel="noopener noreferrer">Journal <span lang="zh-CN">期刊原页</span> ↗</a>
+      <a href="https://link.cnki.net/doi/10.16361/j.upf.202406012" target="_blank" rel="noopener noreferrer">CNKI <span lang="zh-CN">中文原文入口</span> ↗</a>
+    </div>
+    <p class="edition-note">10 pages · AI-assisted translation <span lang="zh-CN">期刊提供的 AI 辅助英译版，共 10 页。</span></p>
+    <div id="paper-reader" hidden></div>
+  </section>
   <div class="essay-grid">
     <aside>
       <figure>

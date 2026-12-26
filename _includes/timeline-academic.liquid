@@ -8,7 +8,7 @@
             {% if item.url %}
               <a href="{{ item.url }}">{{ item.en }} ↗</a>
             {% elsif item.institution_url %}
-              {% if item.en %}{{ item.en }}, {% endif %}<a href="{{ item.institution_url }}">{{ item.institution_en }}</a>{% if item.internship %} (internship){% endif %}{% if item.description_en %}. {{ item.description_en }}{% endif %}
+              {% if item.en %}{{ item.en }}, {% endif %}<a href="{{ item.institution_url }}">{{ item.institution_en }}</a>{% if item.internship and item.en == nil %} (internship){% endif %}{% if item.description_en %}. {{ item.description_en }}{% endif %}
             {% else %}
               {{ item.en }}
             {% endif %}

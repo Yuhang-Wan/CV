@@ -249,7 +249,10 @@
       }else{
         const free=width-edge;
         cssScale=min(free*.94,height*(compact?1.22:1.04),compact?435:680)/unit;
-        x0=edge+.54*free;
+        // Anchor the crest to the content column when wide screens add
+        // outer margins. The trailing particles still span the entire canvas.
+        const margin=compact?0:max(0,view.inset-60);
+        x0=edge+.54*(free-margin);
         y0=height*(compact ? .53 : .50);
       }
       const span=unit*cssScale;
@@ -341,9 +344,10 @@
     const bounds=canvas.getBoundingClientRect(),rect=copy.getBoundingClientRect();
     const dpr=min(devicePixelRatio||1,2,sqrt(2400000/(width*height)));
     const edge=rect.right-bounds.left,foot=bounds.bottom-rect.bottom;
-    if(view&&view.width===width&&view.height===height&&view.dpr===dpr&&view.edge===edge&&view.foot===foot)return;
+    const inset=rect.left-bounds.left;
+    if(view&&view.width===width&&view.height===height&&view.dpr===dpr&&view.edge===edge&&view.inset===inset&&view.foot===foot)return;
     const w=round(width*dpr),h=round(height*dpr);
-    view={width,height,dpr,edge,foot,w,h,sky,small:phone.matches,compact,version:(view?.version||0)+1};
+    view={width,height,dpr,edge,inset,foot,w,h,sky,small:phone.matches,compact,version:(view?.version||0)+1};
     canvas.width=w;canvas.height=h;
     hasFrame=false;
     render();

@@ -18,8 +18,12 @@
     <button id="obs-return" type="button" hidden>Restore Amap / 回到实驾数据</button>
   </div>
   {% include lab/reference.liquid %}
+  <div id="flow-plate" tabindex="0" role="group" aria-label="Zoom with + and −, pan with the arrow keys, reset with 0 / 加减号缩放，方向键平移，0 复位" hidden>
+    <img src="{{ '/assets/img/publication_preview/intercity-flows.webp' | relative_url }}" alt="Leading outbound driving connections between Chinese cities, October 2026 / 2026 年十月中国各城主要实驾流出去向" width="1206" height="900" draggable="false" loading="lazy">
+  </div>
   <div id="geo-tools" hidden>
     <div><span class="map-key"></span><span id="layer-city"></span> <span class="geo-support" lang="zh-CN">国际地理参照 · 仅展示中国城际联系</span></div>
+    <a id="open-plate" href="{{ '/assets/img/publication_preview/intercity-flows.webp' | relative_url }}" target="_blank" rel="noopener" hidden>Full image <span lang="zh-CN">查看原图</span> ↗</a>
     <div class="layers" role="group" aria-label="Basemap layers / 地理图层">
       <button type="button" data-layer="borders" aria-pressed="true">Borders <span lang="zh-CN">界线</span></button>
       <button type="button" data-layer="water" aria-pressed="true">Water <span lang="zh-CN">河湖</span></button>
@@ -35,6 +39,7 @@
       <span id="sample-flag">Simulation <span lang="zh-CN">虚构城市 · 模拟数据</span></span>
       {% if page.lab %}
       <div id="map-tools" class="segments" role="group" aria-label="View / 观察范围" hidden>
+        <button id="flows-view" type="button" aria-pressed="false" hidden>Flows <span lang="zh-CN">流向图</span></button>
         <button id="local-view" type="button" aria-pressed="true">City <span lang="zh-CN">城市</span></button>
         <button id="national-view" title="Fit China and show all qualifying links / 全国视角显示全部达标联系" type="button" aria-pressed="false">China <span lang="zh-CN">全国</span></button>
         <button id="world-view" type="button" aria-pressed="false">World <span lang="zh-CN">世界</span></button>

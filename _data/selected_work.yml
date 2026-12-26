@@ -2,18 +2,21 @@
 # title from the bibliography on each paper's destination page.
 - group: feature
   zh: 城际流动
+  home_zh: 中国城际人口流动
   en: Intercity Flows
   href: /flows/
   art: national
   image: intercity-flows.webp
 - group: feature
   zh: 米脂古城
+  home_zh: “社会—空间”自更新
   en: Mizhi Old Town
   href: /mizhi/
   art: mizhi
   image: mizhi-structure.jpg
 - group: code
   repo: musee
+  home_zh: 文献阅览插件（DSH）
 - group: paper
   zh: 非正规流动
   en: Informal Mobility
