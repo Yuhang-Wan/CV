@@ -256,7 +256,7 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .contact .address p+p { margin-top:5px; }
 .art-link,.repo-art svg { display:block; }
 
-/* Six thumbnail columns share their outer edges with the masthead and text. */
+/* Thumbnail columns share their outer edges with the masthead and text. */
 .work-filter { display:flex; align-items:baseline; gap:clamp(16px,2vw,32px); }
 .work-filter button { padding:6px 0 8px; position:relative; font:500 15px/1.4 var(--sans); color:var(--sub); }
 .work-filter button::after { content:""; position:absolute; inset:auto 0 0; height:1px; background:currentColor; transform:scaleX(0); transform-origin:left; }
@@ -272,8 +272,10 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .work-image .repo-art svg { position:absolute; height:100%; width:auto; max-width:none; }
 .art-musee .repo-art svg { right:-13%; }
 .art-cv .repo-art svg { right:-2%; }
-.art-national { background:#fff; }
-.art-national img { object-position:44% 50%; }
+/* Match the 1206 × 900 overview plate, including the southern islands. */
+.art-national { background:#05111f; }
+.art-national > img { object-fit:contain; filter:brightness(1.15); }
+.work-link:is(:hover,:focus-visible) .art-national > img { transform:scale(1.02); }
 .work-image.art-mizhi { background:white; }
 .art-mizhi > img { object-fit:contain; scale:1.04; transform-origin:62% 50%; }
 .work-link:is(:hover,:focus-visible) .art-mizhi > img { transform:scale(1.02); }
@@ -397,7 +399,6 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   .work-filter button span { display:block; text-align:left; margin:2px 0 0; font-size:14px; }
   .work-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 16px; }
   .work-grid:has(li:nth-child(5):not([hidden])):has(li:first-child:not([hidden])) > li:first-child { grid-column:1/-1; }
-  .work-grid:has(li:nth-child(5):not([hidden])) > li:first-child .work-image { aspect-ratio:1.65; }
   .work-title { margin-top:8px; font-size:15px; }
   .work-zh { font-size:14px; margin-top:3px; }
   .section-hero .hero-inner { padding:25px 0 var(--foot); }

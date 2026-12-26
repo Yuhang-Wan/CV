@@ -44,8 +44,8 @@
       <g stroke-linecap="round" stroke="#7fd4ff" stroke-width="1.25" stroke-dasharray=".1 5">
         {% for i in (1..54) %}<path opacity=".86" d="M106 {{ i | times: 2 | plus: 160 }} C277 {{ 300 | minus: i }} 323 {{ i | times: 5 | minus: 145 }} 406 {{ i | times: 1.1 | plus: 53 }} S560 {{ i | times: 3 | minus: 50 }} 611 {{ 133 | minus: i }}"/>{% endfor %}
       </g>
-      <text x="32" y="104" fill="#fff" font-family="Georgia,serif" font-size="42" letter-spacing="-1.4">{% if include.repo.name == "cv" %}{{ site.data.cv.profile.name_en }}{% else %}{{ include.repo.title | escape }}{% endif %}</text>
-      <text x="34" y="137" fill="#93c8ff" font-family="Arial,sans-serif" font-size="12" letter-spacing="4">{% if include.repo.name == "cv" %}ACADEMIC CV{% else %}{{ include.repo.kind_en | upcase | escape }}{% endif %}</text>
+      <text x="32" y="104" fill="#fff" font-family="Georgia,serif" font-size="42" letter-spacing="-1.4">{% if include.repo.name == "CV" %}{{ site.data.cv.profile.name_en }}{% else %}{{ include.repo.title | escape }}{% endif %}</text>
+      <text x="34" y="137" fill="#93c8ff" font-family="Arial,sans-serif" font-size="12" letter-spacing="4">{% if include.repo.name == "CV" %}ACADEMIC CV{% else %}{{ include.repo.kind_en | upcase | escape }}{% endif %}</text>
     </svg>
   {% endif %}
 </div>

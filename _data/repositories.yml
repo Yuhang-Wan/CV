@@ -19,7 +19,7 @@ github_repos:
         en: Highlight passages, add notes and compare translations with the original text.
       - zh: 个人文献库保存在本地，支持 GB/T 7714、APA、MLA、IEEE、BibTeX 和 RIS。
         en: Keep your library locally and export citations in six formats, including BibTeX and RIS.
-  - name: cv
+  - name: CV
     title: Academic CV
     kind: 个人学术主页
     kind_en: Academic website
@@ -27,5 +27,5 @@ github_repos:
     en: A personal academic website built with Jekyll. Structured records connect publications, projects and academic experience across the site.
     tags: [Jekyll, Liquid, BibTeX]
     art: network
-    demo: https://yuhang-wan.github.io/cv/
+    demo: https://yuhang-wan.github.io/CV/
 datasets: []

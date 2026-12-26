@@ -30,19 +30,20 @@ education:
     en: Master’s in Urban Planning, Xi'an University of Architecture and Technology
   - year: 2017—2021
     title: 学士
-    institution: 郑州经贸学院 · 艺术设计学院 · 产品设计专业
-    en: Bachelor’s in Product Design, Zhengzhou University of Economics and Business
+    institution: 郑州经贸学院
+    institution_en: Zhengzhou University of Economics and Business
+    institution_url: https://www.zueb.edu.cn/
+    program: 艺术设计学院 · 产品设计专业
+    en: Bachelor’s in Product Design
 experience:
   - year: "2026"
-    title: 实习工程师
-    institution: 陕西省城乡规划设计研究院
+    institution: 陕西省城乡规划设计研究院（实习）
     description: 负责留坝县城市更新规划
-    en: Engineering intern, Shaanxi Urban and Rural Planning and Design Institute. Worked on the urban renewal plan for Liuba County.
+    en: Shaanxi Urban and Rural Planning and Design Institute (internship). Worked on the urban renewal plan for Liuba County.
   - year: "2023"
-    title: 助理研究员
-    institution: 西安建筑科技大学 · 中国城乡建设与文化传承研究院
+    institution: 西安建筑科技大学 · 中国城乡建设与文化传承研究院（实习）
     description: 负责山西省城乡历史文化保护传承体系规划
-    en: Assistant researcher, Institute of Urban and Rural Construction and Cultural Heritage, Xi'an University of Architecture and Technology. Worked on Shanxi’s heritage conservation plan.
+    en: Institute of Urban and Rural Construction and Cultural Heritage, Xi'an University of Architecture and Technology (internship). Worked on Shanxi’s heritage conservation plan.
   - year: "2021"
     title: 实习设计师
     institution: 郑州宇通集团有限公司
@@ -91,7 +92,3 @@ interests:
     topics_en: [Small-world networks, Spatial modeling and simulation, Robot urbanization]
     question: 如何用空间模型识别城市间的联系和区域结构，并为城乡规划提供依据？
     question_en: How can spatial models reveal connections between cities and the regional patterns that matter for planning?
-skills:
-  software: [ArcGIS Pro, Python, Photoshop, PowerPoint, Excel]
-  languages: [中文（母语）, 英语（一般）]
-  languages_en: [Chinese (native), English (fair)]

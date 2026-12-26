@@ -1,4 +1,11 @@
-# al-folio
+# CV（个人履历）
+
+[万雨杭 · Yuhang Wan](https://yuhang-wan.github.io/CV/)
+
+[Research 研究方向](https://yuhang-wan.github.io/CV/research/) · [Publications 学术成果](https://yuhang-wan.github.io/CV/publications/) · [Intercity flows 城际流动](https://yuhang-wan.github.io/CV/flows/)
+
+<details>
+<summary>al-folio theme documentation · 主题说明</summary>
 
 <div align="center">
 
@@ -476,3 +483,5 @@ Our most active contributors are welcome to join the maintainers team. If you ar
 The theme is available as open source under the terms of the [MIT License](https://github.com/alshedivat/al-folio/blob/master/LICENSE).
 
 Originally, **al-folio** was based on the [\*folio theme](https://github.com/bogoli/-folio) (published by [Lia Bogoev](https://liabogoev.com) and under the MIT license). Since then, it got a full re-write of the styles and many additional cool features.
+
+</details>

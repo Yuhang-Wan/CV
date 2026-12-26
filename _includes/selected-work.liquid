@@ -16,7 +16,8 @@
         {% assign repo = site.data.repositories.github_repos | where: "name", item.repo | first %}
         {% assign zh = repo.kind %}
         {% assign en = repo.title %}
-        {% assign link = '/projects/' | relative_url | append: '#repo-' | append: repo.name %}
+        {% assign repo_id = repo.name | slugify %}
+        {% assign link = '/projects/' | relative_url | append: '#repo-' | append: repo_id %}
       {% elsif item.paper %}
         {% assign link = '/publications/' | relative_url | append: '#' | append: item.paper %}
       {% else %}

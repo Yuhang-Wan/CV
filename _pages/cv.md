@@ -35,6 +35,3 @@ nav_zh: 简历
 </section>
 <section><h2>Awards <small lang="zh-CN">获奖荣誉</small></h2>{% include timeline-academic.liquid items=cv.awards compact=true %}</section>
 <section><h2>Talks <small lang="zh-CN">学术报告</small></h2>{% include timeline-academic.liquid items=cv.talks compact=true %}</section>
-<section><h2>Skills <small lang="zh-CN">技能与语言</small></h2>
-  <p class="cv-en" lang="en">{{ cv.skills.languages_en | join: ' · ' }}</p><p>{{ cv.skills.software | join: ' · ' }}</p><p lang="zh-CN">{{ cv.skills.languages | join: '、' }}</p>
-</section>

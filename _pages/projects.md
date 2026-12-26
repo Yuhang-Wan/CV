@@ -11,7 +11,7 @@ nav: true
     <div class="repo-grid">
       {% for repo in site.data.repositories.github_repos %}
         {% assign url = 'https://github.com/' | append: site.github_username | append: '/' | append: repo.name %}
-        <article class="repo" id="repo-{{ repo.name }}">
+        <article class="repo" id="repo-{{ repo.name | slugify }}">
           <a class="art-link" href="{{ url }}" aria-label="{{ repo.title }} on GitHub">{% include repo-art.liquid repo=repo %}</a>
           <div class="repo-info">
             <h3><a href="{{ url }}" title="GitHub">{{ repo.title }} <span aria-hidden="true">↗</span></a> <span>{{ repo.kind_en }} · <span lang="zh-CN">{{ repo.kind }}</span></span></h3>
@@ -21,7 +21,7 @@ nav: true
             <div class="actions">
               {% if repo.readme %}<a href="{{ repo.readme }}">Guide <span lang="zh-CN">使用说明</span> ↗</a>{% endif %}
               {% if repo.demo %}<a href="{{ repo.demo }}">Live site <span lang="zh-CN">线上站点</span> ↗</a>{% endif %}
-              {% if repo.details %}<a href="{{ '/repositories/' | relative_url }}#{{ repo.name }}">Features <span lang="zh-CN">功能</span> →</a>{% endif %}
+              {% if repo.details %}<a href="{{ '/repositories/' | relative_url }}#{{ repo.name | slugify }}">Features <span lang="zh-CN">功能</span> →</a>{% endif %}
             </div>
           </div>
         </article>

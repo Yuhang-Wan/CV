@@ -74,7 +74,7 @@
         <a href="{{ '/flows/' | relative_url }}">Intercity flows · 城际流动<span>Interactive globe · CSV · 交互研究 · 球面网络</span></a>
         <a href="{{ '/mizhi/' | relative_url }}">How a historic town renews itself · 古城怎样自更新<span>Visual essay · Mizhi · 可视化专题</span></a>
         <a href="{{ '/projects/' | relative_url }}#software">Open source · 开源项目</a>
-        {% for repo in site.data.repositories.github_repos %}<a href="{{ '/projects/' | relative_url }}#repo-{{ repo.name }}">{{ repo.title }} · {{ repo.kind }}<span>{{ repo.kind_en }} · {{ repo.tags | join: ' / ' }}</span></a>{% endfor %}
+        {% for repo in site.data.repositories.github_repos %}<a href="{{ '/projects/' | relative_url }}#repo-{{ repo.name | slugify }}">{{ repo.title }} · {{ repo.kind }}<span>{{ repo.kind_en }} · {{ repo.tags | join: ' / ' }}</span></a>{% endfor %}
         {% for program in site.data.projects.programs %}<a href="{{ '/projects/' | relative_url }}#programs">{{ program.en }}<span lang="zh-CN">{{ program.title }}</span></a>{% endfor %}
         {% for field in site.data.cv.interests %}<a href="{{ '/research/' | relative_url }}">{{ field.en }} · {{ field.title }}<span>{{ field.topics_en | join: ', ' }} · {{ field.topics | join: '、' }}</span></a>{% endfor %}
         {% for item in site.data.projects.planning %}<a href="{{ '/projects/' | relative_url }}#project-{{ forloop.index }}">{{ item.en }}<span lang="zh-CN">{{ item.title }}</span></a>{% endfor %}
