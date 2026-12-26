@@ -184,13 +184,6 @@
     }));
     locate();
   }
-  // Each pair shares a height, leaving every map at its own aspect ratio.
-  const plates = all(".plates li");
-  for (let i=0; i+1<plates.length; i+=2) {
-    const pair=plates.slice(i,i+2);
-    const ratios=pair.map(li=>+$(".figure-window",li)?.dataset.ratio || 1);
-    pair.forEach((li,j)=>li.style.setProperty("--part",ratios[j]/(ratios[0]+ratios[1])));
-  }
   const viewer = $("#viewer");
   if (viewer) all("[data-zoom]").forEach(a => a.onclick = e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;

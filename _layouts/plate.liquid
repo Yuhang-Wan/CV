@@ -4,8 +4,10 @@
   {% assign art = entry.preview | prepend: '/assets/img/publication_preview/' | relative_url %}
   <figure>
     <a href="{{ art }}" data-zoom>{% capture figure_alt %}Figure · {{ entry.english_title }} · {{ entry.title }}{% endcapture %}{% include figure-window.liquid file=entry.preview alt=figure_alt lazy=true %}</a>
+    {% unless entry.gallery == 'mizhi' %}
     <figcaption><p class="kicker">{{ entry.year }}　/　{% include venue.liquid %} <span lang="zh-CN">{{ entry.abbr }}</span></p>
       <a class="caption" href="{{ '/publications/' | relative_url }}#{{ entry.key }}">{{ entry.english_title }} ↗<span lang="zh-CN">{{ entry.title }}</span></a>
     </figcaption>
+    {% endunless %}
   </figure>
 {% endif %}

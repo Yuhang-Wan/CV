@@ -3,11 +3,21 @@
     <li>
       <span class="year">{{ item.year | replace: '至今', 'Present' }}</span>
       <div>
-        {% if item.en %}<strong class="cv-en" lang="en">{% if item.url %}<a href="{{ item.url }}">{{ item.en }} ↗</a>{% elsif item.institution_url %}{{ item.en }}, <a href="{{ item.institution_url }}">{{ item.institution_en }}</a>{% else %}{{ item.en }}{% endif %}</strong>{% endif %}
+        {% if item.en or item.institution_en %}
+          <strong class="cv-en" lang="en">
+            {% if item.url %}
+              <a href="{{ item.url }}">{{ item.en }} ↗</a>
+            {% elsif item.institution_url %}
+              {% if item.en %}{{ item.en }}, {% endif %}<a href="{{ item.institution_url }}">{{ item.institution_en }}</a>{% if item.internship %} (internship){% endif %}{% if item.description_en %}. {{ item.description_en }}{% endif %}
+            {% else %}
+              {{ item.en }}
+            {% endif %}
+          </strong>
+        {% endif %}
         <div lang="zh-CN">
           {% if item.url %}<a href="{{ item.url }}">{{ item.title }} ↗</a>{% elsif item.title %}{{ item.title }}{% endif %}
           {% if item.institution_url %}
-            <div><a href="{{ item.institution_url }}">{{ item.institution }}</a>{% if item.program %} · {{ item.program }}{% endif %}</div>
+            <div><a href="{{ item.institution_url }}">{{ item.institution }}</a>{% if item.internship %}（实习）{% endif %}{% if item.program %} · {{ item.program }}{% endif %}</div>
           {% elsif item.institution %}
             <div>{{ item.institution }}</div>
           {% endif %}

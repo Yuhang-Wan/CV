@@ -25,7 +25,7 @@ nav_zh: 简历
 </section>
 <section class="cv-projects"><h2>Projects <small lang="zh-CN">科研与规划实践</small></h2>
   <p class="cv-en" lang="en">Research programs · {% for item in site.data.projects.programs %}{{ item.en }} ({{ item.count }}){% unless forloop.last %} · {% endunless %}{% endfor %}.</p>
-  <p class="cv-en" lang="en">Selected planning projects cover development zones in Shaanxi, Mount Hua, heritage conservation in Shanxi, Qinghai and Mizhi, and urban renewal in Liuba. <a href="{{ '/projects/' | relative_url }}#planning">View projects →</a></p>
+  <p class="cv-en" lang="en">Selected planning projects cover development zones in Shaanxi, Mount Hua, heritage conservation in Shanxi, Qinghai and the Dongdajie Historic and Cultural District in Mizhi County, and urban renewal in Liuba County. <a href="{{ '/projects/' | relative_url }}#planning">View projects →</a></p>
   <p lang="zh-CN">{% for item in site.data.projects.programs %}{{ item.title }} {{ item.count }} 项{% unless forloop.last %}，{% endunless %}{% endfor %}。</p>
   <p lang="zh-CN">参与{% for item in site.data.projects.planning %}{{ item.title }}{% unless forloop.last %}、{% endunless %}{% endfor %}等规划项目。</p>
 </section>
