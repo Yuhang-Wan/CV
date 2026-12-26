@@ -1,0 +1,5 @@
+{%- assign source = include.item.image | prepend: '/assets/img/publication_preview/' | relative_url -%}
+<img src="{{ source }}" alt="" decoding="async">
+{%- if include.item.art == 'national' -%}
+  <span class="islands"><img src="{{ source }}" alt="" decoding="async"></span>
+{%- endif -%}

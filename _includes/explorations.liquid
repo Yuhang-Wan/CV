@@ -1,12 +1,16 @@
 <div class="features">
-  <a class="explore sky-chart" href="{{ '/flows/' | relative_url }}">
-    {% include sky-art.liquid %}
-    <div><span>Interactive · 交互研究</span><strong>Intercity flows</strong><em lang="zh-CN">城际流动</em></div>
-    <b>Explore <span lang="zh-CN">探索网络</span> →</b>
-  </a>
-  <a class="explore terra-chart" href="{{ '/mizhi/' | relative_url }}">
-    {% include terra-art.liquid %}
-    <div><span>Visual essay · 图解专题</span><strong>Mizhi Old Town</strong><em lang="zh-CN">米脂古城</em></div>
-    <b>Read <span lang="zh-CN">阅读专题</span> →</b>
-  </a>
+  {% assign features = site.data.selected_work | where: "group", "feature" %}
+  {% for item in features %}
+    {% assign network = false %}
+    {% if item.art == 'national' %}{% assign network = true %}{% endif %}
+    <a class="explore {% if network %}sky-chart{% else %}terra-chart{% endif %}" href="{{ item.href | relative_url }}">
+      <div class="feature-copy">
+        <span class="feature-kind">{% if network %}Interactive <span lang="zh-CN">交互研究</span>{% else %}Visual essay <span lang="zh-CN">图解专题</span>{% endif %}</span>
+        <strong lang="en">{{ item.en }}</strong>
+        <span lang="zh-CN">{{ item.zh }}</span>
+        <b>{% if network %}Explore <span lang="zh-CN">探索网络</span>{% else %}Read <span lang="zh-CN">阅读专题</span>{% endif %}<i aria-hidden="true">↗</i></b>
+      </div>
+      <div class="work-image art-{{ item.art }}" aria-hidden="true">{% include work-plate.liquid item=item %}</div>
+    </a>
+  {% endfor %}
 </div>

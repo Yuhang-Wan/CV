@@ -11,8 +11,8 @@ nav_zh: 研究
 {% for field in site.data.cv.interests %}
 <section class="field">
   <h2>{{ field.en }} <small lang="zh-CN">{{ field.title }}</small></h2>
-  <p class="question">{{ field.question_en }}</p>
-  <p lang="zh-CN">{{ field.question }}</p>
+  <p class="field-summary" lang="en">{{ field.summary_en }}</p>
+  <p lang="zh-CN">{{ field.summary }}</p>
   <ul class="topics">
     {% for topic in field.topics %}<li><strong>{{ field.topics_en[forloop.index0] }}</strong><span lang="zh-CN">{{ topic }}</span></li>{% endfor %}
   </ul>

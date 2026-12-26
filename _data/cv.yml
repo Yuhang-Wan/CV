@@ -84,11 +84,11 @@ interests:
     en: Human Data
     topics: [人类流动, 社群特定“行为—空间”规律, 城乡双栖, 中低收入人群, 不平等与空间隔离]
     topics_en: [Human mobility, Group-specific patterns of behavior and space, Urban–rural dual residence, Low- and middle-income groups, Inequality and spatial segregation]
-    question: 从人类流动、居住和日常活动数据中，可以看出不同社群如何使用城乡空间吗？
-    question_en: What can data on human mobility, residence and daily activities tell us about how different groups use urban and rural space?
+    summary: 结合人类流动、居住和日常活动数据，分析不同社群使用城乡空间的方式及其差异。
+    summary_en: I use data on human mobility, residence and daily activities to compare how different social groups use urban and rural spaces.
   - title: 空间智能
     en: Spatial Intelligence
     topics: [小世界模型, 空间建模与模拟, 机器人城市化]
     topics_en: [Small-world networks, Spatial modeling and simulation, Robot urbanization]
-    question: 如何用空间模型识别城市间的联系和区域结构，并为城乡规划提供依据？
-    question_en: How can spatial models reveal connections between cities and the regional patterns that matter for planning?
+    summary: 运用空间建模与模拟，识别城市间的联系及其形成的区域结构，为城乡规划提供依据。
+    summary_en: I model and simulate intercity connections to identify regional patterns that inform urban and rural planning.

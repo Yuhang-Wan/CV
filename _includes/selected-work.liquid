@@ -26,8 +26,8 @@
       <li data-category="{{ item.group }}">
         <a class="work-link" href="{{ link }}">
           <div class="work-image art-{{ item.art | default: item.repo | default: item.paper }}" aria-hidden="true">
-            {% if item.repo %}{% include repo-art.liquid repo=repo %}
-            {% else %}<img src="{{ item.image | prepend: '/assets/img/publication_preview/' | relative_url }}" alt="" decoding="async">
+            {% if item.repo %}{% include repo-art.liquid repo=repo compact=true %}
+            {% else %}{% include work-plate.liquid item=item %}
             {% endif %}
           </div>
           <span class="work-title" lang="en">{{ en }} <span class="arrow" aria-hidden="true">↗</span></span>
