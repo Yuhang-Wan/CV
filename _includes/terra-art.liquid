@@ -1,0 +1,14 @@
+    <svg preserveAspectRatio="xMaxYMax meet" viewBox="0 0 260 224" aria-hidden="true" fill="none">
+      <circle cx="170" cy="61" r="36" fill="#c14027"/>
+      {% for i in (0..10) %}<path d="M5 {{ i | times: 3 | plus: 102 }} Q52 104 106 {{ i | times: 2 | plus: 67 }} T208 {{ i | times: 2 | plus: 61 }} T270 38" stroke="#aa5a35" stroke-width=".6" opacity=".55"/>{% endfor %}
+      <g stroke="#99452d" stroke-width="1.4" fill="#fbefdc" transform="translate(27 6)">
+        <path d="M24 235V124L95 80L165 102V212Z"/><path d="M96 81V190M20 125L95 77L171 100M21 130L96 86L167 108"/>
+        <path d="M100 219V151L174 96L245 122V240Z" fill="#edceb1"/><path d="M174 96V235M98 147L174 90L245 115M99 156L174 102L245 128"/>
+        {% for i in (0..2) %}<g transform="translate({{ i | times: 22 | plus: 30 }} {{ 143 | minus: i | minus: i | minus: i }})">
+          <path d="M0 52V2C0 -13 16 -13 16 2V52Z" fill="#ad5941" transform="translate(0 {{ i | times: -10 }})"/>
+          <path d="M0 59V12C0 -3 16 -3 16 12V59Z" fill="#8b3527" transform="translate(76 {{ i | times: -12 | plus: 22 }})"/>
+        </g>{% endfor %}
+        <path d="M-30 234V186L28 155L105 186V240Z"/><path d="M28 155V232M-30 192L28 161L105 192"/>
+        {% for i in (0..3) %}<path d="M0 60V12A7 9 0 0 1 14 12V60Z" fill="#bd6d4b" transform="translate({{ i | times: 18 | plus: 33 }} {{ i | times: 7 | plus: 170 }})"/>{% endfor %}
+      </g>
+    </svg>

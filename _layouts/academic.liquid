@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  {% assign english_title = page.title_en | default: page.title %}
+  {% assign profile = site.data.cv.profile %}
+  {% assign navigation = site.pages | where: 'nav', true | sort: 'nav_order' %}
+  {% assign root = '/' | relative_url %}
+  {% assign section_banner = false %}
+  {% if page.permalink == '/news/' or page.nav and page.hero != 'home' %}{% assign section_banner = true %}{% endif %}
+  <head>
+    <meta charset="utf-8">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#04070c">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if page.permalink != '/' %}{{ english_title | escape }} · {% endif %}{{ profile.name_en }} {{ profile.name }}</title>
+    <meta name="description" content="{{ english_title | escape }} · {{ site.description | strip | escape }}">
+    <meta name="author" content="{{ profile.name_en }}">
+    <link rel="canonical" href="{{ page.url | absolute_url }}">
+    <link rel="alternate" type="application/atom+xml" title="News" href="{{ '/feed.xml' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url }}">
+    <script defer src="{{ '/assets/js/academic.js' | relative_url }}"></script>
+    {% if page.lab %}
+      <link rel="stylesheet" href="{{ '/assets/css/atlas.css' | relative_url }}">
+      <script defer src="{{ '/assets/js/atlas.js' | relative_url }}"></script>
+    {% endif %}
+    {% if section_banner or page.hero %}<script defer src="{{ '/assets/js/flow.js' | relative_url }}"></script>{% endif %}
+  </head>
+  <body{% if section_banner %} class="section-page"{% elsif page.lab %} class="lab-page"{% endif %}>
+    <a class="skip" href="#main">Skip to content / 跳到正文</a>
+    <header class="mast">
+      <div class="wrap bar">
+        <a class="brand" aria-label="{{ profile.name_en }} {{ profile.name }} · Home 主页" href="{{ root }}"><span>{{ profile.name_en }}</span></a>
+        <span class="mast-rule" aria-hidden="true"></span>
+        <button id="menu" aria-controls="links" aria-expanded="false">Menu <span lang="zh-CN">目录</span> ☰</button>
+        <nav id="links" aria-label="Navigation / 主导航">
+          {% for p in navigation %}
+            <a href="{{ p.url | relative_url }}" {% if p.url == page.url %}aria-current="page"{% elsif p.url == page.parent %}aria-current="location"{% endif %}><span lang="en">{{ p.title | escape }}</span><span lang="zh-CN">{{ p.nav_zh | default: p.zh }}</span></a>
+          {% endfor %}
+        </nav>
+        <div class="tools">
+          <button id="search" aria-label="Search / 搜索" title="Search / 搜索 (Ctrl + K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="{% if section_banner or page.hero %}wide{% else %}wrap{% endif %}{% if page.permalink == '/cv/' %} resume{% endif %}">
+      {% if section_banner %}
+        {% include section-hero.liquid %}
+        <div class="wrap section-body">
+      {% elsif page.section == 'news' %}
+        <p class="kicker"><a href="{{ '/news/' | relative_url }}">← News / 学术动态</a>　 {{ page.date | date: '%Y.%m.%d' }}</p>
+        <h1 class="page-title"><span lang="en">{{ page.title_en | escape }}</span> <span lang="zh-CN">{{ page.title | escape }}</span></h1>
+      {% elsif page.hero == nil %}
+        <h1 class="page-title"><span lang="en">{{ page.title | escape }}</span> <span lang="zh-CN">{{ page.zh }}</span></h1>
+      {% endif %}
+      {{ content }}
+      {% if section_banner %}</div>{% endif %}
+    </main>
+    <footer class="wrap footer">
+      <div>© {{ site.time | date: '%Y' }} {{ profile.name_en }} · {{ profile.name }}
+      </div>
+      {% include profile-links.liquid %}
+      {% if jekyll.environment == 'production' and page.permalink == '/' %}
+        <small id="visits">Total views · 访问量 <span id="vercount_value_site_pv">…</span></small>
+        <script defer src="https://events.vercount.one/js"></script>
+      {% endif %}
+    </footer>
+    <dialog id="finder" aria-label="Site search / 站内搜索">
+      <form method="dialog"><input type="search" autofocus placeholder="Search this site / 搜索本站" aria-label="Keywords / 关键词"><button aria-label="Close / 关闭">Close 关闭 ×</button></form>
+      <div class="results">
+        {% for p in navigation %}<a href="{{ p.url | relative_url }}">{{ p.title | escape }} · {{ p.zh }}</a>{% endfor %}
+        <a href="{{ '/news/' | relative_url }}">News · 学术动态</a>
+        {% bibliography --template find-paper --group_by none %}
+        <a href="{{ '/flows/' | relative_url }}">Intercity flows · 城际流动<span>Interactive globe · CSV · 交互研究 · 球面网络</span></a>
+        <a href="{{ '/mizhi/' | relative_url }}">How a historic town renews itself · 古城怎样自更新<span>Visual essay · Mizhi · 可视化专题</span></a>
+        <a href="{{ '/projects/' | relative_url }}#software">Open source · 开源项目</a>
+        {% for repo in site.data.repositories.github_repos %}<a href="{{ '/projects/' | relative_url }}#repo-{{ repo.name }}">{{ repo.title }} · {{ repo.kind }}<span>{{ repo.kind_en }} · {{ repo.tags | join: ' / ' }}</span></a>{% endfor %}
+        {% for program in site.data.projects.programs %}<a href="{{ '/projects/' | relative_url }}#programs">{{ program.en }}<span lang="zh-CN">{{ program.title }}</span></a>{% endfor %}
+        {% for field in site.data.cv.interests %}<a href="{{ '/research/' | relative_url }}">{{ field.en }} · {{ field.title }}<span>{{ field.topics_en | join: ', ' }} · {{ field.topics | join: '、' }}</span></a>{% endfor %}
+        {% for item in site.data.projects.planning %}<a href="{{ '/projects/' | relative_url }}#project-{{ forloop.index }}">{{ item.en }}<span lang="zh-CN">{{ item.title }}</span></a>{% endfor %}
+        {% for item in site.data.cv.awards %}<a href="{{ '/awards/' | relative_url }}#awards">{{ item.en }} · {{ item.year }}<span lang="zh-CN">{{ item.title }}</span></a>{% endfor %}
+        {% for item in site.data.cv.talks %}<a href="{{ '/awards/' | relative_url }}#talks">{{ item.en }} · {{ item.year }}<span lang="zh-CN">{{ item.title }}</span></a>{% endfor %}
+        {% for n in site.news reversed %}<a href="{{ n.url | relative_url }}">{{ n.title_en }} · {{ n.date | date: '%Y.%m.%d' }}<span lang="zh-CN">{{ n.title }}</span></a>{% endfor %}
+      </div>
+      <p hidden>No results. 没有找到匹配的内容。</p>
+    </dialog>
+  </body>
+</html>

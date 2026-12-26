@@ -1,0 +1,25 @@
+# Short bilingual captions for homepage links. Use the original status and
+# title from the bibliography on each paper's destination page.
+- group: feature
+  zh: 城际流动
+  en: Intercity Flows
+  href: /flows/
+  art: national
+  image: tian2026neilu.png
+- group: feature
+  zh: 米脂古城
+  en: Mizhi Old Town
+  href: /mizhi/
+  art: terra
+- group: code
+  repo: musee
+- group: paper
+  zh: 非正规流动
+  en: Informal Mobility
+  paper: wan2026informalmobility
+  art: market
+- group: paper
+  zh: 介观空间识别
+  en: Mesoscale Mapping
+  paper: wan2026jieguan
+  image: wan2026jieguan.jpg

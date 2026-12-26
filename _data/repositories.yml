@@ -1,8 +1,31 @@
-github_users:
-  - Yuhang-Wan
-
-repo_description_lines_max: 2
-
-# 想在页面上展示具体仓库时，取消下面的注释，按 “用户名/仓库名” 添加：
-# github_repos:
-#   - Yuhang-Wan/your-repo-name
+# Shared by Projects, Code & Data, the homepage and the site search.
+# Each entry is an explicitly selected public repository under site.github_username.
+github_repos:
+  - name: musee
+    title: Musée
+    kind: 文献工作台
+    kind_en: Literature workspace
+    description: 在 DeepSeek Harness 里追踪期刊和预印本，翻译标题与摘要，边读边批注，再把文献和笔记导出到本地。
+    en: Follow journals and preprints in DeepSeek Harness, translate titles and abstracts, annotate papers and export your reading notes.
+    tags: [React, JavaScript, BibTeX]
+    license: MIT
+    art: library
+    featured: true
+    readme: https://github.com/Yuhang-Wan/musee#readme
+    details:
+      - zh: 从 OpenAlex、arXiv 和 Europe PMC 发现文献，按学科浏览或搜索题名、作者和主题。
+        en: Discover work from OpenAlex, arXiv and Europe PMC by field, title, author or topic.
+      - zh: 在阅读器中高亮和批注，按需翻译段落，保留原文与译文。
+        en: Highlight passages, add notes and compare translations with the original text.
+      - zh: 个人文献库保存在本地，支持 GB/T 7714、APA、MLA、IEEE、BibTeX 和 RIS。
+        en: Keep your library locally and export citations in six formats, including BibTeX and RIS.
+  - name: cv
+    title: Academic CV
+    kind: 个人学术主页
+    kind_en: Academic website
+    description: 用 Jekyll 和结构化书目管理学术主页。论文、项目和学术经历可以在不同页面中复用。
+    en: A personal academic website built with Jekyll. Structured records connect publications, projects and academic experience across the site.
+    tags: [Jekyll, Liquid, BibTeX]
+    art: network
+    demo: https://yuhang-wan.github.io/cv/
+datasets: []

@@ -1,87 +1,97 @@
-- title: 基本信息
-  type: map
-  contents:
-    - name: 姓名
-      value: 万雨杭
-    - name: 出生年份
-      value: 1999
-    - name: 语言
-      value: 中文、English
-
-- title: 教育经历
-  type: time_table
-  contents:
-    - title: 博士研究生
-      institution: 西安建筑科技大学 · 建筑学院 · 城乡规划学专业
-      year: 2025—至今
-    - title: 硕士
-      institution: 西安建筑科技大学 · 建筑学院 · 城市规划专业
-      year: 2022—2025
-    - title: 学士
-      institution: 郑州经贸学院 · 艺术设计学院 · 产品设计专业
-      year: 2017—2021
-
-- title: 科研与工作经历
-  type: time_table
-  contents:
-    - title: 实习工程师
-      institution: 陕西省城乡规划设计研究院
-      year: 2026
-      description:
-        - 负责留坝县城市更新规划
-    - title: 助理研究员
-      institution: 西安建筑科技大学 · 中国城乡建设与文化传承研究院
-      year: 2023
-      description:
-        - 负责山西省城乡历史文化保护传承体系规划
-    - title: 实习设计师
-      institution: 郑州宇通集团有限公司
-      year: 2021
-      description:
-        - 负责客车内部软装设计
-
-- title: 获奖荣誉
-  type: time_table
-  contents:
-    - year: 2025
-      items:
-        - 学业奖学金（二等奖）
-        - 西安建筑科技大学建筑学院 · 优秀硕士毕业生
-    - year: 2023
-      items:
-        - 西安建筑科技大学建筑学院 · 优秀课程设计（二等奖）
-    - year: 2021
-      items:
-        - 郑州经贸学院艺术设计学院 · 优秀毕业设计（二等奖）
-
-- title: 研究兴趣
-  type: nested_list
-  contents:
-    - title: 城市科学
-      items:
-        - 小世界模型
-        - 空间建模与模拟
-        - 人口空间流动
-        - 机器人友好城市
-    - title: 城乡社会学
-      items:
-        - 社群特定"行为—空间"规律
-        - 县域城镇化
-        - 城乡双栖
-        - 中低收入人群
-        - 不平等与空间隔离
-
-- title: 技能
-  type: nested_list
-  contents:
-    - title: 软件技能
-      items:
-        - ArcGIS Pro
-        - Python
-        - Photoshop
-        - PowerPoint
-        - Excel
-    - title: 语言水平
-      items:
-        - 中文（母语）
-        - 英语（一般）
+# Shared by Home, Research, Awards & Talks and CV.
+profile:
+  name: 万雨杭
+  name_en: Yuhang Wan
+  focus: 人类数据与空间智能
+  focus_en: Human Data and Spatial Intelligence
+  born: 1999
+  position: 城乡规划学博士研究生
+  position_en: Ph.D. student in Urban and Rural Planning
+  school: 西安建筑科技大学
+  school_en: Xi'an University of Architecture and Technology
+  school_url: https://www.xauat.edu.cn/
+  department: 建筑学院 · 城乡规划系
+  department_en: Department of Urban and Rural Planning, School of Architecture
+  department_url: https://arch.xauat.edu.cn/
+  advisor: 田达睿
+  advisor_en: Darui Tian
+  advisor_url: https://xajzkj.teacher.360eol.com/teacherBasic/preview?teacherId=21192
+  address: 陕西省西安市碑林区雁塔路中段 13 号，西安建筑科技大学雁塔校区
+  postcode: "710055"
+  address_en: Yanta Campus, Xi'an University of Architecture and Technology, 13 Yanta Road, Beilin District, Xi'an 710055, China
+education:
+  - year: 2025—至今
+    title: 博士研究生
+    institution: 西安建筑科技大学 · 建筑学院 · 城乡规划学专业
+    en: Ph.D. student in Urban and Rural Planning, Xi'an University of Architecture and Technology
+  - year: 2022—2025
+    title: 硕士
+    institution: 西安建筑科技大学 · 建筑学院 · 城市规划专业
+    en: Master’s in Urban Planning, Xi'an University of Architecture and Technology
+  - year: 2017—2021
+    title: 学士
+    institution: 郑州经贸学院 · 艺术设计学院 · 产品设计专业
+    en: Bachelor’s in Product Design, Zhengzhou University of Economics and Business
+experience:
+  - year: "2026"
+    title: 实习工程师
+    institution: 陕西省城乡规划设计研究院
+    description: 负责留坝县城市更新规划
+    en: Engineering intern, Shaanxi Urban and Rural Planning and Design Institute. Worked on the urban renewal plan for Liuba County.
+  - year: "2023"
+    title: 助理研究员
+    institution: 西安建筑科技大学 · 中国城乡建设与文化传承研究院
+    description: 负责山西省城乡历史文化保护传承体系规划
+    en: Assistant researcher, Institute of Urban and Rural Construction and Cultural Heritage, Xi'an University of Architecture and Technology. Worked on Shanxi’s heritage conservation plan.
+  - year: "2021"
+    title: 实习设计师
+    institution: 郑州宇通集团有限公司
+    description: 负责客车内部软装设计
+    en: Design intern, Zhengzhou Yutong Group. Designed soft furnishings for bus interiors.
+awards:
+  - year: "2026"
+    title: 城市科学与智能国际会议（ICUSI）最佳论文奖
+    en: Best Paper Award, International Conference on Urban Science and Intelligence
+    url: https://mp.weixin.qq.com/s/wb6UPNmwMu0oycVGM2cu2Q
+  - year: "2026"
+    title: 西安建筑科技大学 · 校级优秀硕士学位论文
+    en: Outstanding Master's Thesis, Xi'an University of Architecture and Technology
+  - year: "2025"
+    title: 学业奖学金（二等奖）
+    en: Academic Scholarship, Second Prize
+  - year: "2025"
+    title: 西安建筑科技大学建筑学院 · 优秀硕士毕业生
+    en: Outstanding Master’s Graduate, School of Architecture, Xi'an University of Architecture and Technology
+  - year: "2023"
+    title: 西安建筑科技大学建筑学院 · 优秀课程设计（二等奖）
+    en: Second Prize for Course Design, School of Architecture, Xi'an University of Architecture and Technology
+  - year: "2021"
+    title: 郑州经贸学院艺术设计学院 · 优秀毕业设计（二等奖）
+    en: Second Prize for Graduation Design, School of Art and Design, Zhengzhou University of Economics and Business
+talks:
+  - year: "2026"
+    title: 城市科学与智能国际会议（ICUSI）
+    en: International Conference on Urban Science and Intelligence
+  - year: "2026"
+    title: 清华大学建筑学院博士生论坛
+    en: Doctoral Student Forum, School of Architecture, Tsinghua University
+  - year: "2024"
+    title: 西北大学博望青年论坛
+    en: Bowang Youth Forum, Northwest University
+interests:
+  - title: 人类数据
+    en: Human Data
+    topics: [人口空间流动, 社群特定“行为—空间”规律, 城乡双栖, 中低收入人群, 不平等与空间隔离]
+    topics_en: [Human spatial mobility, Group-specific patterns of behavior and space, Urban–rural dual residence, Low- and middle-income groups, Inequality and spatial segregation]
+    question: 从人口流动、居住和日常活动数据中，可以看出不同社群如何使用城乡空间吗？
+    question_en: What can mobility, residence and daily activity data tell us about how different groups use urban and rural space?
+  - title: 空间智能
+    en: Spatial Intelligence
+    topics: [小世界模型, 空间建模与模拟, 县域城镇化, 机器人友好城市]
+    topics_en: [Small-world networks, Spatial modeling and simulation, County-level urbanization, Robot-friendly cities]
+    question: 如何用空间模型识别城市间的联系和区域结构，并为城乡规划提供依据？
+    question_en: How can spatial models reveal connections between cities and the regional patterns that matter for planning?
+skills:
+  software: [ArcGIS Pro, Python, Photoshop, PowerPoint, Excel]
+  languages: [中文（母语）, 英语（一般）]
+  languages_en: [Chinese (native), English (fair)]

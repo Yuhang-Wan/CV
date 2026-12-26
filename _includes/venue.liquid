@@ -1,0 +1,1 @@
+{%- if entry.journal_en -%}{{ entry.journal_en }}{%- elsif entry.school -%}Master’s thesis{%- elsif entry.type == 'unpublished' -%}Under review{%- else -%}{{ entry.abbr }}{%- endif -%}

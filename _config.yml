@@ -2,21 +2,21 @@
 # Site settings
 # -----------------------------------------------------------------------------
 
-title: blank # the website title (if blank, full name will be used instead)
+title: Yuhang Wan（万雨杭）
 first_name: Yuhang
 last_name: Wan（万雨杭）
 email: wanyuhang_muse08@163.com
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  Personal academic homepage of Yuhang Wan (万雨杭), a Ph.D. student in Urban and Rural Planning at Xi'an University of Architecture and Technology, researching urban science and urban–rural sociology.
+  Personal academic homepage of Yuhang Wan (万雨杭), a Ph.D. student in Urban and Rural Planning at Xi'an University of Architecture and Technology, researching Human Data and Spatial Intelligence (人类数据与空间智能).
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
-keywords: urban science # add your own keywords or leave empty
-lang: mandarin, en # the language of your site (for example: en, fr, cn, ru, etc.)
+keywords: "human data, spatial intelligence, intercity mobility, urban planning, 人类数据, 空间智能, 城际流动, 城乡规划, 万雨杭" # add your own keywords or leave empty
+lang: zh-CN
 icon: 🌏 # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
 
 url: https://yuhang-wan.github.io # the base hostname & protocol for your site
-baseurl: /cv/ # the subpath of your site, e.g. /blog/. Leave blank for root
+baseurl: /cv # the subpath of your site, e.g. /blog/. Leave blank for root
 last_updated: false # set to true if you want to display last updated in the footer
 impressum_path: # set to path to include impressum link in the footer, use the same path as permalink in a page, helps to conform with EU GDPR
 back_to_top: true # set to false to disable the back to top button
@@ -40,6 +40,12 @@ repo_trophies:
 # Take a look to https://github.com/jekyll/jekyll-feed for more customization
 
 rss_icon: true
+feed:
+  collections:
+    news:
+      path: /feed.xml
+    posts:
+      path: /posts.xml
 
 # -----------------------------------------------------------------------------
 # Layout
@@ -137,7 +143,7 @@ lsi: false # produce an index for related posts
 
 # Pagination
 pagination:
-  enabled: true
+  enabled: false
 
 related_blog_posts:
   enabled: true
@@ -165,13 +171,7 @@ disqus_shortname: # put your disqus shortname
 # External sources.
 # If you have blog posts published on medium.com or other external sources,
 # you can display them in your blog by adding a link to the RSS feed.
-external_sources:
-  - name: medium.com
-    rss_url: https://medium.com/@al-folio/feed
-  - name: Google Blog
-    posts:
-      - url: https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/
-        published_date: 2024-05-14
+external_sources: []
 
 # -----------------------------------------------------------------------------
 # Newsletter
@@ -192,14 +192,12 @@ collections:
       layout: post
     output: true
     permalink: /:collection/:title/
-  projects:
-    output: true
-    permalink: /:collection/:title/
+
 
 announcements:
   enabled: true
   scrollable: true # adds a vertical scroll bar if there are more than 3 news items
-  limit: 5 # leave blank to include all the news in the `_news` folder
+  limit: 3 # leave blank to include all the news in the `_news` folder
 
 latest_posts:
   enabled: false
@@ -240,7 +238,42 @@ exclude:
   - lighthouse_results/
   - package.json
   - package-lock.json
+  # Keep demo content and original local assets outside the public build.
+  - _posts/
+  - _projects/
   - _pages/about_einstein.md
+  - _pages/blog.md
+  - _pages/dropdown.md
+  - _pages/profiles.md
+  - _pages/teaching.md
+  - assets/json/
+  - assets/img/prof_pic_color.png
+  - assets/img/template_error.png
+  - assets/img/publication_preview/brownian-motion.gif
+  - assets/img/publication_preview/wave-mechanics.gif
+  - assets/pdf/example_pdf.pdf
+  - assets/audio/
+  - assets/bibliography/
+  - assets/html/
+  - assets/jupyter/
+  - assets/plotly/
+  - assets/video/
+  - assets/css/main.scss
+  - pic/
+  - wyh.jpg
+  - requirements.txt
+  - assets/img/1.jpg
+  - assets/img/2.jpg
+  - assets/img/3.jpg
+  - assets/img/4.jpg
+  - assets/img/5.jpg
+  - assets/img/6.jpg
+  - assets/img/7.jpg
+  - assets/img/8.jpg
+  - assets/img/9.jpg
+  - assets/img/10.jpg
+  - assets/img/11.jpg
+  - assets/img/12.jpg
   - purgecss.config.js
   - README.md
   - readme_preview/
@@ -283,7 +316,7 @@ sass:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
-  exclude: ["robots.txt", "assets/js/search/*.js", "assets/libs/**/*"]
+  exclude: ["robots.txt", "assets/js/atlas.js", "assets/tools/flow-atlas.html", "_pages/tool.html", "assets/js/flow.js", "assets/js/academic.js", "assets/js/search/*.js", "assets/libs/**/*"]
   uglifier_args:
     harmony: true
 
@@ -292,7 +325,7 @@ jekyll-minifier:
 # -----------------------------------------------------------------------------
 
 jekyll-archives:
-  enabled: [year, tags, categories] # enables year, tag and category archives (remove if you need to disable one of them).
+  enabled: [] # enables year, tag and category archives (remove if you need to disable one of them).
   layouts:
     year: archive-year
     tag: archive-tag
@@ -347,6 +380,8 @@ filtered_bibtex_keywords:
   [
     abbr,
     chinese_authors,
+    summary_en,
+    journal_en,
     abstract,
     additional_info,
     altmetric,
@@ -395,7 +430,7 @@ external_links:
 # MAKE SURE imagemagick is installed and on your PATH before enabling imagemagick. In a terminal, run:
 #   convert -version
 imagemagick:
-  enabled: true # enables responsive images for your site (recommended, see https://github.com/alshedivat/al-folio/issues/537)
+  enabled: false # enables responsive images for your site (recommended, see https://github.com/alshedivat/al-folio/issues/537)
   widths:
     - 480
     - 800

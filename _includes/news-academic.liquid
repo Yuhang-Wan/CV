@@ -1,0 +1,8 @@
+<ol class="timeline news-list">
+  {% assign entries = site.news | sort: 'date' | reverse %}
+  {% for item in entries limit:include.limit %}
+    <li><a class="year" href="{{ item.url | relative_url }}"><time datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date | date: '%Y.%m.%d' }}</time></a>
+      <div>{{ item.content }}</div>
+    </li>
+  {% endfor %}
+</ol>

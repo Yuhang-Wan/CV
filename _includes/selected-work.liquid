@@ -1,0 +1,40 @@
+<section class="work" aria-labelledby="work-title">
+  <div class="section-top">
+    <h2 id="work-title">Selected work <small lang="zh-CN">研究与项目</small></h2>
+    <div class="work-filter" role="group" aria-label="Filter selected work / 筛选研究与项目" hidden>
+      <button type="button" aria-pressed="true" data-work="all">All <span lang="zh-CN">全部</span></button>
+      <button type="button" aria-pressed="false" data-work="feature">Features <span lang="zh-CN">专题</span></button>
+      <button type="button" aria-pressed="false" data-work="paper">Papers <span lang="zh-CN">论文</span></button>
+      <button type="button" aria-pressed="false" data-work="code">Open source <span lang="zh-CN">开源</span></button>
+    </div>
+  </div>
+  <ul class="work-grid">
+    {% for item in site.data.selected_work %}
+      {% assign zh = item.zh %}
+      {% assign en = item.en %}
+      {% if item.repo %}
+        {% assign repo = site.data.repositories.github_repos | where: "name", item.repo | first %}
+        {% assign zh = repo.kind %}
+        {% assign en = repo.title %}
+        {% assign link = '/projects/' | relative_url | append: '#repo-' | append: repo.name %}
+      {% elsif item.paper %}
+        {% assign link = '/publications/' | relative_url | append: '#' | append: item.paper %}
+      {% else %}
+        {% assign link = item.href | relative_url %}
+      {% endif %}
+      <li data-category="{{ item.group }}">
+        <a class="work-link" href="{{ link }}">
+          <div class="work-image art-{{ item.art | default: item.repo | default: item.paper }}" aria-hidden="true">
+            {% if item.art == 'market' %}{% include market-art.liquid %}
+            {% elsif item.art == 'terra' %}{% include terra-art.liquid %}
+            {% elsif item.repo %}{% include repo-art.liquid repo=repo %}
+            {% else %}<img src="{{ item.image | prepend: '/assets/img/publication_preview/' | relative_url }}" alt="" decoding="async">
+            {% endif %}
+          </div>
+          <span class="work-title" lang="en">{{ en }} <span class="arrow" aria-hidden="true">↗</span></span>
+          <span class="work-zh" lang="zh-CN">{{ zh }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>

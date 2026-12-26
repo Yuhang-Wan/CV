@@ -1,0 +1,41 @@
+<svg viewBox="0 0 320 238" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ev-sky" x2="0" y2="1">
+      <stop stop-color="#282055"/><stop offset=".53" stop-color="#a46087"/><stop offset="1" stop-color="#ff925d"/>
+    </linearGradient>
+    <pattern id="ev-window" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M1 2h4v5H1z" fill="#ffcd8a" opacity=".34"/>
+    </pattern>
+    <g id="ev-shop">
+      <path d="M0 42h116v70H0z" fill="#683854"/>
+      <path d="M6 32h104v66H6z" fill="#f19a5a"/>
+      <path d="M10 42h96v49H10z" fill="#ffc581"/>
+      <path d="M4 32h5v70H4zm103 0h5v70h-5z" fill="#3a2147"/>
+      <path d="M-4 28 14 0h88l18 28v10H-4z" fill="#e4554e"/>
+      <path d="M28 0 16 28v10H5V28L21 0zm25 0L50 28v10H36V28L44 0zm12 0 3 28v10h13V28L74 0zm27 0 12 28v10h10V28L98 0z" fill="#ffdaa1"/>
+      <path d="M-4 28h124v10H-4z" fill="#391331" opacity=".24"/>
+      <path d="M20 38v16m65-16v17" stroke="#4f2942" stroke-width="1.6"/>
+      <path d="M15 50h10l4 8H11zm65 0h10l4 8H76z" fill="#c64c3f"/>
+      <g fill="#fff6b7"><circle cx="20" cy="59" r="3"/><circle cx="85" cy="59" r="3"/></g>
+      <path d="M0 87h116v38H0z" fill="#542742"/><path d="M-2 84h120v6H-2z" fill="#ff9860"/>
+      <g fill="#aa554b"><path d="M11 77h19l-4 7H15zm55 0h15l-3 7H69zm20 0h16l-3 7H89z"/></g>
+    </g>
+    <g id="ev-walker" fill="#251b3b"><circle cy="-32" r="6"/><path d="M-9 18-7-19Q0-33 7-19L10 18Z"/></g>
+  </defs>
+  <rect width="320" height="238" fill="url(#ev-sky)"/>
+  <circle cx="218" cy="76" r="40" fill="#ffd49e"/>
+  <path d="M0 149V62h23v19h22V40h22v55h18V68h31v40h15V86h22v20h26v-6h36V80h15V68h18v26h25V45h26v52h21v61Z" fill="#422d61"/>
+  <path d="M0 152V77h23v25h22V49h22v58h18V75h31v42h70v-9h29V96h17V75h14v38h27V52h25v58h21v42Z" fill="url(#ev-window)"/>
+  <path d="M-4 6Q174 137 328 14M-6 24Q106 92 214 9" fill="none" stroke="#2b1d40" stroke-width="2"/>
+  <g fill="#fff0af">{% for i in (0..13) %}{% assign x = i | times: 24 %}{% assign y = x | times: -0.00232 | plus: 0.79 | times: x | plus: 9 %}<circle cx="{{ x }}" cy="{{ y }}" r="2.6"/>{% endfor %}</g>
+  <rect y="145" width="320" height="96" fill="#452542"/>
+  <use href="#ev-shop" transform="translate(102 128) scale(.9)"/>
+  <use href="#ev-shop" transform="translate(-17 92) scale(1.14)"/>
+  <use href="#ev-shop" transform="translate(207 104) scale(1.1)"/>
+  <use href="#ev-walker" transform="translate(58 180) scale(.68)"/>
+  <use href="#ev-walker" transform="translate(144 217) scale(.93)"/>
+  <use href="#ev-walker" transform="translate(175 221)"/>
+  <use href="#ev-walker" transform="translate(249 220) scale(1.4)"/>
+  <use href="#ev-walker" transform="translate(275 225) scale(1.2)"/>
+  <use href="#ev-walker" transform="translate(94 225) scale(1.4)"/>
+</svg>

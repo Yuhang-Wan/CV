@@ -1,0 +1,15 @@
+<ul class="timeline">
+  {% for item in include.items %}
+    <li>
+      <span class="year">{{ item.year | replace: '至今', 'Present' }}</span>
+      <div>
+        {% if item.en %}<strong class="cv-en" lang="en">{% if item.url %}<a href="{{ item.url }}">{{ item.en }} ↗</a>{% else %}{{ item.en }}{% endif %}</strong>{% endif %}
+        <div lang="zh-CN">
+          {% if item.url %}<a href="{{ item.url }}">{{ item.title }} ↗</a>{% else %}{{ item.title }}{% endif %}
+          {% if item.institution %}<div>{{ item.institution }}</div>{% endif %}
+          {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        </div>
+      </div>
+    </li>
+  {% endfor %}
+</ul>

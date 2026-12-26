@@ -1,0 +1,13 @@
+    <svg preserveAspectRatio="xMaxYMax meet" viewBox="0 0 260 224" aria-hidden="true" fill="none">
+      <defs><radialGradient id="blue-planet" cx=".73" cy=".44" r=".6"><stop stop-color="#317cee"/><stop offset=".88" stop-color="#092454"/><stop offset="1" stop-color="#18499e"/></radialGradient></defs>
+      <g transform="rotate(17 163 133)" stroke="#7db3ff" stroke-width=".75">
+        <circle cx="163" cy="133" r="114" fill="url(#blue-planet)"/>
+        {% for i in (1..8) %}<ellipse cx="163" cy="133" rx="{{ i | times: 14 }}" ry="114" opacity=".44"/>{% endfor %}
+        {% for i in (-5..5) %}{% assign yy = i | times: 19 | plus: 133 %}{% assign wid = i | times: i | times: 2.02 %}<path d="M{{ 49 | plus: wid }} {{ yy }} q{{ 114 | minus: wid }} 19 {{ 228 | minus: wid | minus: wid }} 0" opacity=".48"/>{% endfor %}
+      </g>
+      <g stroke="#a2f3ff" stroke-width="1.3">
+        <path d="M91 137 Q88 18 169 66 M91 137 Q38 107 84 77 M91 137 Q154 33 237 111 M91 137 Q174 74 206 184 M91 137 Q112 211 170 195 M91 137 Q78 113 133 100"/>
+        <g fill="#f5ffff"><circle cx="91" cy="137" r="5"/><circle cx="169" cy="66" r="3"/><circle cx="84" cy="77" r="3"/><circle cx="237" cy="111" r="4"/><circle cx="206" cy="184" r="3"/><circle cx="170" cy="195" r="4"/><circle cx="133" cy="100" r="3"/></g>
+        <circle cx="91" cy="137" r="10"/>
+      </g>
+    </svg>

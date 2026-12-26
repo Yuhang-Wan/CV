@@ -1,0 +1,6 @@
+{%- assign frame = site.data.figure_frames[include.file] -%}
+{%- assign fw = frame.w | default: frame.width -%}
+{%- assign fh = frame.h | default: frame.height -%}
+<span class="figure-window"{% if frame %} data-ratio="{{ fw | times: 1.0 | divided_by: fh }}" style="aspect-ratio:{{ fw }} / {{ fh }}"{% endif %}>
+  <img src="{{ include.file | prepend: '/assets/img/publication_preview/' | relative_url }}" alt="{{ include.alt | escape }}" decoding="async"{% if include.lazy %} loading="lazy"{% endif %}{% if frame %} width="{{ frame.width }}" height="{{ frame.height }}"{% endif %}{% if frame.w %} style="width:{{ frame.width | times: 100.0 | divided_by: fw }}%;left:-{{ frame.x | times: 100.0 | divided_by: fw }}%;top:-{{ frame.y | times: 100.0 | divided_by: fh }}%"{% endif %}>
+</span>

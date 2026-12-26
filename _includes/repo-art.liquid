@@ -1,0 +1,51 @@
+<div class="repo-art {{ include.repo.art }}" aria-hidden="true">
+  {% if include.repo.art == 'library' %}
+    <svg viewBox="0 0 560 202" fill="none">
+      <defs>
+        <linearGradient id="paper" x2=".95" y2=".3"><stop stop-color="#fcfcfa"/><stop offset=".84" stop-color="#edeae6"/><stop offset="1" stop-color="#c2bdb9"/></linearGradient>
+        <linearGradient id="back" x2=".75" y2=".96"><stop stop-color="#f8f6f2"/><stop offset="1" stop-color="#d5d4d1"/></linearGradient>
+        <pattern id="rule" width="9" height="4" patternUnits="userSpaceOnUse"><path d="M0 0H9" stroke="#686665" stroke-width="1.15"/></pattern>
+      </defs>
+      <rect width="560" height="202" fill="url(#back)"/>
+      <g transform="translate(251 28) rotate(-19)">
+        <rect width="139" height="229" x="-4" y="4" fill="#888" opacity=".2"/>
+        <rect width="139" height="229" fill="#153870"/>
+        <path d="M7 0v229M11 0v229" stroke="#e9f1ff" opacity=".4"/>
+        <circle cx="72" cy="104" r="45" stroke="#a6cdf5"/>
+        <path d="m31 89 69-21M49 104l72 26M58 59l-17 76" stroke="#b1d6ff"/>
+      </g>
+      <g transform="translate(348 -22) rotate(12)">
+        <rect width="178" height="255" x="-4" y="4" fill="#000" opacity=".16"/>
+        <rect width="178" height="255" fill="url(#paper)"/>
+        <path d="M10 16h155M10 20h155" stroke="#1d2d44"/>
+        <path fill="#9d2328" d="M10 27h136v8H10zM10 39h70v6H10z"/>
+        <path fill="url(#rule)" d="M10 51h72v193H10zm83 0h72v193H93z"/>
+      </g>
+      <g transform="translate(302 19) rotate(-7)">
+        <path d="M-5 6h177v231H-5z" fill="#1b1b1b" opacity=".18"/>
+        <path fill="#b52025" d="M0 0h171v233H0z"/>
+        <path d="M4 0v233" stroke="#70181c" stroke-width="3"/>
+        <path d="M8 0v233" stroke="#fff" opacity=".2"/>
+        <path d="M16 11h142M16 44h142" stroke="#ffc5ae" stroke-width=".7"/>
+        <text x="14" y="38" fill="white" font-family="Georgia,serif" font-size="31">Musée</text>
+        <g transform="translate(83 130)" stroke="#ffe3cf" stroke-width=".75">
+          {% for i in (1..38) %}<ellipse transform="rotate({{ i | times: 4.74 }})" rx="69" ry="29"/>{% endfor %}
+          <circle r="7" fill="#ffe3cf"/>
+        </g>
+      </g>
+      <text x="33" y="107" fill="#ae1c25" font-family="Georgia,serif" font-size="61" letter-spacing="-3">Musée</text>
+      <path d="M36 125H205" stroke="#b52025" stroke-width="1"/>
+      <text x="36" y="145" font-size="11" font-family="Arial,sans-serif" letter-spacing="1.7" fill="#6a4547">DEEPSEEK HARNESS</text>
+    </svg>
+  {% else %}
+    <svg viewBox="0 0 560 202" fill="none">
+      <defs><linearGradient id="ocean-{{ include.repo.name | slugify }}" x2=".9" y2=".32"><stop stop-color="#06142e"/><stop offset="1" stop-color="#103c8e"/></linearGradient></defs>
+      <rect width="560" height="202" fill="url(#ocean-{{ include.repo.name | slugify }})"/>
+      <g stroke-linecap="round" stroke="#7fd4ff" stroke-width="1.25" stroke-dasharray=".1 5">
+        {% for i in (1..54) %}<path opacity=".86" d="M106 {{ i | times: 2 | plus: 160 }} C277 {{ 300 | minus: i }} 323 {{ i | times: 5 | minus: 145 }} 406 {{ i | times: 1.1 | plus: 53 }} S560 {{ i | times: 3 | minus: 50 }} 611 {{ 133 | minus: i }}"/>{% endfor %}
+      </g>
+      <text x="32" y="104" fill="#fff" font-family="Georgia,serif" font-size="42" letter-spacing="-1.4">{% if include.repo.name == "cv" %}{{ site.data.cv.profile.name_en }}{% else %}{{ include.repo.title | escape }}{% endif %}</text>
+      <text x="34" y="137" fill="#93c8ff" font-family="Arial,sans-serif" font-size="12" letter-spacing="4">{% if include.repo.name == "cv" %}ACADEMIC CV{% else %}{{ include.repo.kind_en | upcase | escape }}{% endif %}</text>
+    </svg>
+  {% endif %}
+</div>

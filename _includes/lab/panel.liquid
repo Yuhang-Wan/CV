@@ -1,0 +1,168 @@
+<div id="atlas">
+  {% if page.lab %}
+  {% include lab/overview.liquid %}
+  <div class="obs-toolbar" id="obs-toolbar" hidden>
+    <div class="obs-label"><b id="obs-label-live">Amap · Driving index</b><span lang="zh-CN">Amap · 高德实驾份额 ‰</span></div>
+    <label>Year <span lang="zh-CN">年份</span><select id="obs-year"></select></label>
+    <label>Period <span lang="zh-CN">时段</span><select id="obs-season">
+      <option value="节前">Pre-CNY / 春节前</option><option value="节后">Post-CNY / 春节后</option>
+      <option value="六月">June / 六月</option><option value="十月">October / 十月</option>
+    </select></label>
+    <label id="zone-label" hidden>2019 regions <span lang="zh-CN">联系区</span><select id="obs-zone">
+      <option value="all">All / 全部</option><option value="in">Within / 区内</option><option value="out">Across / 跨区</option>
+    </select></label>
+    <label>Show <span lang="zh-CN">显示联系</span><select id="obs-limit">
+      <option value="12">Top 12 / 前 12</option><option value="30">Top 30 / 前 30</option>
+      <option value="60">Top 60 / 前 60</option><option value="371">All / 全部</option>
+    </select></label>
+    <button id="obs-return" type="button" hidden>Restore Amap / 回到实驾数据</button>
+  </div>
+  {% include lab/reference.liquid %}
+  {% endif %}
+  <div class="atlas-stage">
+    {% if page.lab %}<div class="twin-maps">{% endif %}
+    <div class="orbit">
+      <canvas id="sphere" tabindex="0" aria-label="Use the wheel to zoom. Drag or use arrow keys to rotate. Select a node or use the city list. 滚轮缩放，拖动或用方向键旋转，点击节点选择城市。"></canvas>
+      <span id="sample-flag">Simulation <span lang="zh-CN">虚构城市 · 模拟数据</span></span>
+      {% if page.lab %}
+      <div id="map-tools" class="segments" role="group" aria-label="View / 观察范围" hidden>
+        <button id="local-view" type="button" aria-pressed="true">City <span lang="zh-CN">城市</span></button>
+        <button id="national-view" title="Fit China and show all qualifying links / 全国视角显示全部达标联系" type="button" aria-pressed="false">China <span lang="zh-CN">全国</span></button>
+      </div>
+      <div id="map-note" hidden></div>
+      {% endif %}
+      <div class="orbit-buttons">
+        <button type="button" id="plus" aria-label="Zoom in / 放大">+</button>
+        <button type="button" id="minus" aria-label="Zoom out / 缩小">−</button>
+        <button type="button" id="center" title="Recenter / 回到所选城市" aria-label="Recenter / 回到所选城市">◎</button>
+        <button type="button" id="orbit-play" aria-label="Pause / 暂停">Ⅱ</button>
+      </div>
+    </div>
+    {% if page.lab %}
+    <div class="orbit" id="orbit-b" hidden>
+      <canvas id="sphere-b" tabindex="0" aria-label="Comparison map B, zoom and drag in sync with A / 对照地图 B，缩放和拖动与主图同步"></canvas>
+      <span id="date-b"></span><div id="note-b"></div>
+    </div>
+    </div>
+    {% endif %}
+    <div class="atlas-side">
+      <label for="place">Focus city <span lang="zh-CN">中心城市</span></label>
+      <div class="city-picker"><select id="place"></select>{% if page.lab %}<button type="button" id="city-lookup" aria-expanded="false" aria-controls="city-search" title="Find city / 搜索城市" aria-label="Find city / 搜索城市" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>{% endif %}</div>
+      {% if page.lab %}<div class="search-city" hidden><input type="search" id="city-search" placeholder="City or code / 搜索城市或代码" aria-label="Find a city / 查找城市" autocomplete="off"><div id="city-matches" hidden></div></div>{% endif %}
+      <div class="direction">
+        <button id="outbound" type="button" aria-pressed="true">Out <span lang="zh-CN">流出</span></button>
+        <button id="inbound" type="button" aria-pressed="false">In <span lang="zh-CN">流入</span></button>
+      </div>
+      <div class="scale-line">
+        <label for="cutoff">Min. weight <span lang="zh-CN">最低权重</span></label>
+        <output id="amount" for="cutoff">0</output>
+      </div>
+      <input id="cutoff" type="range" value="0" min="0" max="100" step="1">
+      <div class="scale-line" id="route-count" aria-live="polite"></div>
+      {% if page.lab %}<div class="columns-ab" id="columns-ab" hidden><span>Partner 伙伴</span><span>A ‰</span><span>B ‰</span><span>B − A</span></div>{% endif %}
+      <ol id="routes" aria-label="Connected cities by weight / 按权重显示关联城市"></ol>
+    </div>
+  </div>
+  {% if page.lab %}
+  <div id="obs-info" hidden>
+    <p class="split-explain">Links ranked by the larger share. Common line scale · B − A in ‰ · — insufficient observations.<br><span lang="zh-CN">按两期中较大份额筛选、排序，两图线宽标尺一致。差值为 B 减 A（‰），横线表示观测不足。</span></p>
+    <div id="cross-coverage" hidden>Coverage changed in late 2021. <span lang="zh-CN">两期跨越 2021 年末的观测口径变化，差值需谨慎解读。</span></div>
+    <div class="reading-line">
+      <span id="obs-window"></span>
+      <a href="#method">Data notes <span lang="zh-CN">数据说明</span> ↓</a>
+    </div>
+    <p class="atlas-tip">Scroll to zoom, drag to rotate. Select a city on the map or compare a pair from the list. <span lang="zh-CN">滚轮缩放，拖动旋转。点地图切换中心城市，选列表比较双向联系。</span></p>
+    {% include lab/profile.liquid %}
+    <section class="pair" aria-labelledby="pair-title">
+      <div class="pair-heading">
+        <h2 id="pair-title">Two-way flows <small lang="zh-CN">双向联系</small></h2>
+        <div class="pair-controls">
+          <label for="partner">Compare with <span lang="zh-CN">对比城市</span></label>
+          <select id="partner"></select>
+          <button type="button" id="swap" aria-label="Swap cities / 交换城市" title="Swap cities / 交换城市">⇄</button>
+        </div>
+      </div>
+      <p id="pair-empty" hidden>Choose a comparison city above. <span lang="zh-CN">当前窗口没有达标联系，可手动选择对比城市。</span></p>
+      <div id="pair-content">
+        <div class="pair-values">
+          <div class="pair-names" id="pair-names" lang="zh-CN"></div>
+          <div id="pair-zone"></div>
+          <div id="two-routes" aria-live="polite"></div>
+        </div>
+        <div class="period-panel">
+          <div class="chart-title">
+            <strong id="chart-unit"></strong>
+            <div role="group" class="segments" aria-label="Compare periods / 比较时段">
+              <button type="button" id="by-year" aria-pressed="true">Years <span lang="zh-CN">历年</span></button>
+              <button type="button" id="by-season" aria-pressed="false">Periods <span lang="zh-CN">年内</span></button>
+            </div>
+          </div>
+          <div id="pair-chart" role="group" aria-label="Change the active observation window / 选择观察窗口"></div>
+          <div id="pair-readout"></div>
+          <p class="chart-tip">Select a column to update the map. A dash marks insufficient coverage.<span lang="zh-CN">选中一列可切换地图时段，横线表示观测不足。</span></p>
+          <p class="chart-tip" id="coverage-note">Coverage changed in late 2021. <span lang="zh-CN">2021 年末观测口径有变化。</span></p>
+        </div>
+      </div>
+    </section>
+    {% include lab/walk.liquid %}
+    <section id="findings" hidden aria-labelledby="find-title">
+      <div class="pair-heading">
+        <h2 id="find-title">National patterns <small lang="zh-CN">全国研究结果</small></h2>
+        <div id="study-tabs" class="segments" role="group" aria-label="Research themes / 研究主题"></div>
+      </div>
+      <div class="study-grid">
+        <div class="study-intro">
+          <h3 id="study-title"></h3>
+          <p id="study-en" lang="en"></p>
+          <p id="study-cn" lang="zh-CN"></p>
+          <a id="study-figure" target="_blank" rel="noopener">Open thesis figure <span lang="zh-CN">查看论文原图</span> ↗</a>
+        </div>
+        <div class="study-visual">
+          <div id="retention">
+            <div class="chart-title">
+              <label for="metric">Comparison <span lang="zh-CN">指标</span></label>
+              <select id="metric">
+                <option value="retention">Regional retention / 区际保留率</option>
+                <option value="partner">Destinations grouped / 目的地归区</option>
+                <option value="overlap">Same-direction overlap / 同向重合率</option>
+              </select>
+            </div>
+            <div id="region-bars"></div>
+            <p id="region-note"></p>
+          </div>
+          <div id="holiday-table" hidden></div>
+          <a id="figure-preview" target="_blank" rel="noopener" hidden><img id="study-image" alt=""></a>
+        </div>
+      </div>
+    </section>
+    <details id="method" class="methods">
+      <summary>Data &amp; methods <span lang="zh-CN">数据与方法</span></summary>
+      <p>Each direction shows its mean share of the daily national Amap driving index in ‰ over observed days. At least 9 of 14 days must be visible. These shares do not count people. CNY marks the Spring Festival. Coverage changed in late 2021. The arcs connect reference points and do not trace roads.</p>
+      <p lang="zh-CN">高德实驾指数先除以当日全网总量，再对各方向可见日求平均，单位为千分比。每窗 14 天，至少可见 9 天才显示。缺测不填零，份额不能换算为人数。2021 年末观测口径有变化。弧线连接城市参考点，未描绘实际行车路线。</p>
+      <p id="study-source" hidden>Regional membership uses the 2019 driving-intention partition. <b id="coverage-en"></b> The comparison chart uses all eligible links for the selected pair, independent of map filters. National findings use fixed samples from the thesis.<span lang="zh-CN">联系区沿用 2019 年双向驾车意愿的对称主导流法分区。<b id="coverage-zh"></b>双向比较独立于地图筛选。全国结果使用论文的固定样本，来自第 4、6、8 章。底图依据项目内 2024 年省级行政区划资料，供本机读图。</span></p>
+      <div id="more-methods" hidden>
+        <p>On the overview, each origin shows up to three leading destinations. The 2019 regions link each assigned unit to its strongest two-way driving-intention partner. Colours repeat. These are memberships, not administrative boundaries.</p>
+        <p lang="zh-CN">总览图每座城市至多显示前三位流出去向。联系区按 2019 年全年双向驾车意愿的首位伙伴划分，分组色可重复，仅示意成员关系，不绘制行政边界以外的区界。</p>
+        <p>Map A and B share one scale. Partners are ranked and filtered by their larger observed share. Differences use B minus A only when both have enough observations. Per-direction means may cover different days.</p>
+        <p lang="zh-CN">双图以两期可见值中的较大值统一排序和筛选，线宽共用同一标尺。仅当两期均达标时计算 B 减 A，单位为千分点。每个方向可见日可能不同，不能直接推断逐日净流。</p>
+        <p>Distance uses a 6,371 km sphere and city reference points. Half-distance is the smallest radius covering at least half of the selected city's qualifying share in one direction. The story maps illustrate up to three destinations per origin in one window or the fixed 2019 regions. The text reports the thesis samples. The holiday chart compares two individual days. The Spring Festival maps use two 14-day windows.</p>
+        <p lang="zh-CN">按城市参考点、球半径 6,371 公里计算大圆距离。半数联系距离为该方向累计达标份额首次达到 50% 的半径。叙事地图展示单窗每城至多三个主要流出去向或既有分区，文中数字依据论文各节样本。三节图表比较假期最后两天，春节双图比较节前和节后各 14 天。详见第 3 章式（3-15）和（3-16）、第 4、6、8 章。</p>
+      </div>
+    </details>
+  </div>
+  {% endif %}
+  <p id="sample-help" class="atlas-note">Scroll to zoom. Drag or use arrow keys to rotate. Select a node to explore its links. Thicker arcs show larger weights.<br><span lang="zh-CN">滚轮缩放，拖动球面或用方向键旋转，选取节点查看联系。线越粗，权重越大。</span></p>
+  <details class="local-csv">
+    <summary>Explore your own CSV <span lang="zh-CN">用自己的数据试一试</span></summary>
+    <p lang="en">Use the sample’s columns and UTF-8 encoding. Keep coordinates consistent and omit commas or quotes in names. Repeated flows in the same direction are summed. Up to 500 cities, 5,000 rows and 2 MB. Data stays in this tab and is cleared on reload.</p>
+    <p lang="zh-CN">按示例填写城市、经纬度与正权重。城市名不含逗号或引号，同一城市的坐标须一致。每行一条城际联系，同方向多行相加。最多 500 个城市、5,000 行、2 MB。数据只在当前页面计算，刷新即清除。</p>
+    <div class="file-controls">
+      <button id="get-csv" type="button">Sample CSV / 下载示例 ↓</button>
+      <button id="read-csv" type="button">Open CSV / 导入 CSV</button>
+      <input type="file" accept=".csv,text/csv" id="upload" hidden>
+      <button id="restore" type="button">Reset / 恢复示例</button>
+    </div>
+    <p id="file-note" role="status"></p>
+  </details>
+  <noscript>Enable JavaScript for the interactive globe. 需要启用 JavaScript 才能操作球面。</noscript>
+</div>

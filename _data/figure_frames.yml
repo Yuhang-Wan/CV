@@ -1,0 +1,8 @@
+# Natural file size, then the optional display rectangle in source pixels.
+# Keep the full map including legends. Only trim the ruled edges on the diagrams.
+tian2024gucheng.png: {width: 1343, height: 1254, x: 0, y: 0, w: 1343, h: 1246}
+wan2025thesis.png: {width: 1685, height: 984, x: 6, y: 78, w: 1672, h: 812}
+wan2026informalmobility.png: {width: 2125, height: 2149}
+wan2026shuangqi.png: {width: 1729, height: 1407}
+tian2026neilu.png: {width: 1569, height: 1141}
+wan2026jieguan.jpg: {width: 2190, height: 1280}

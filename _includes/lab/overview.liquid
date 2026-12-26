@@ -1,0 +1,73 @@
+<div class="atlas-opening" id="overview" hidden>
+  <div class="opening-copy">
+    <div class="eyeline"><i></i>China &nbsp; / &nbsp; <span id="span-years"></span><span lang="zh-CN">本机研究预览</span></div>
+    <div id="opening-title"></div>
+    <p class="opening-q">When cities hold their rank, do their closest connections stay the same?</p>
+    <p lang="zh-CN">当城市位序保持稳定时，与它们往来最密切的城市也会保持不变吗？</p>
+    <dl class="overview-numbers">
+      <div><dt>Cities <span lang="zh-CN">城市</span></dt><dd id="n-cities"></dd></div>
+      <div><dt>Windows <span lang="zh-CN">时段</span></dt><dd id="n-periods"></dd></div>
+      <div><dt>Regions <span lang="zh-CN">联系区</span></dt><dd id="n-regions"></dd></div>
+    </dl>
+    <div class="opening-links"><a href="#explorer">Explore the map <span lang="zh-CN">探索地图</span></a><a href="#walk">Read the story <span lang="zh-CN">研究叙事</span></a></div>
+  </div>
+  <div id="panorama">
+    <canvas id="overview-map" aria-label="National mobility map. Select a city here or use the city selector below. 全国联系示意，点选城市或使用下方城市选择器。"></canvas>
+    <div class="segments" id="map-layers" role="group" aria-label="Overview layer / 总览图层">
+      <button type="button" id="net-mode" aria-pressed="true">Flows <span lang="zh-CN">实驾</span></button>
+      <button type="button" id="reg-mode" aria-pressed="false">Regions <span lang="zh-CN">联系区</span></button>
+    </div>
+    <div class="view-actions">
+      <button id="scene-motion" type="button" title="Pause / 暂停">Ⅱ</button>
+      <button id="enlarge-scene" type="button" aria-label="Full screen / 全屏" title="Full screen / 全屏" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg></button>
+    </div>
+    <div id="overview-tip" hidden></div>
+    <div class="overview-caption">
+      <b id="scene-date"></b>
+      <span id="scene-legend"></span>
+      <span id="scene-legend-zh" lang="zh-CN"></span>
+    </div>
+    <div class="scene-step" id="scene-step">
+      <button type="button" id="hero-back" aria-label="Previous / 上一时段">←</button>
+      <button type="button" id="hero-next" aria-label="Next / 下一时段">→</button>
+    </div>
+  </div>
+  <nav class="atlas-index" aria-label="In this feature / 专题目录">
+    <a href="#explorer">Map <span lang="zh-CN">城市网络</span></a>
+    <a href="#profile">City profile <span lang="zh-CN">城市画像</span></a>
+    <a href="#pair-title">Two-way flows <span lang="zh-CN">双向联系</span></a>
+    <a href="#walk">Story <span lang="zh-CN">研究叙事</span></a>
+    <a href="#findings">Findings <span lang="zh-CN">全国结果</span></a>
+    <a href="#method">Methods <span lang="zh-CN">数据与方法</span></a>
+  </nav>
+</div>
+<div id="explorer" hidden>
+  <div class="pair-heading explorer-top">
+    <h2>City explorer <small lang="zh-CN">城市网络</small></h2>
+    <div class="segments" role="group" aria-label="Map comparison / 对照模式">
+      <button type="button" id="single-mode" aria-pressed="true">Single <span lang="zh-CN">单图</span></button>
+      <button type="button" id="twin-mode" aria-pressed="false">Compare <span lang="zh-CN">双图</span></button>
+      <button type="button" id="festival-mode" aria-pressed="false">Spring Festival <span lang="zh-CN">春节前后</span></button>
+    </div>
+  </div>
+  <div class="timeline-controls">
+    <div class="transport">
+      <button type="button" id="timeline-prev" title="Previous / 上一期" aria-label="Previous / 上一期">‹</button>
+      <button type="button" id="timeline-play" title="Play timeline / 播放时间轴" aria-label="Play timeline / 播放时间轴" aria-pressed="false">▶</button>
+      <button type="button" id="timeline-next" title="Next / 下一期" aria-label="Next / 下一期">›</button>
+    </div>
+    <div class="axis">
+      <input type="range" min="0" max="31" id="time-slider" step="1" aria-label="Observation window A / 地图 A 观测时段">
+      <div id="year-marks"></div>
+    </div>
+    <div class="tempo">
+      <select id="timeline-cycle" aria-label="Playback sequence / 播放顺序">
+        <option value="all">All periods / 逐期</option>
+        <option value="same">Same period / 同期</option>
+      </select>
+      <select id="timeline-rate" aria-label="Playback speed / 倍速">
+        <option value="3000">0.5×</option><option value="1500" selected>1×</option><option value="750">2×</option>
+      </select>
+    </div>
+  </div>
+</div>

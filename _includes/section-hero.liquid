@@ -1,0 +1,21 @@
+<div class="hero section-hero">
+  {% include flow.liquid %}
+  <div class="wrap hero-inner">
+    <div class="section-caption">
+      <h1><span lang="en">{{ page.title | escape }}</span> <span lang="zh-CN">{{ page.zh }}</span></h1>
+      {% if page.permalink == '/projects/' %}
+        <nav class="jump" aria-label="Project sections / 项目分类">
+          <a href="#software">Open source <span lang="zh-CN">开源项目</span></a>
+          <a href="#programs">Research <span lang="zh-CN">科研课题</span></a>
+          <a href="#planning">Planning <span lang="zh-CN">规划实践</span></a>
+        </nav>
+      {% elsif page.permalink == '/publications/' %}
+        <nav class="jump" aria-label="Publication sections / 成果分类">
+          <a href="#journals">Articles <span lang="zh-CN">期刊论文</span></a>
+          <a href="#theses">Theses <span lang="zh-CN">学位论文</span></a>
+          <a href="#manuscripts">Under review <span lang="zh-CN">在投论文</span></a>
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>

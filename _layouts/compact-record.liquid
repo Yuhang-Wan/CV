@@ -1,0 +1,9 @@
+---
+---
+<div class="compact">
+  <span class="year">{{ entry.year }}<br><span lang="zh-CN">{{ entry.abbr }}</span></span>
+  <div>
+    <a href="{{ '/publications/' | relative_url }}#{{ entry.key }}"><span class="cv-en" lang="en">{{ entry.english_title }} · {% include venue.liquid %}</span><span lang="zh-CN">{{ entry.title }}</span></a>
+    <p lang="zh-CN">{{ entry.chinese_authors }}{% if entry.number %}　{{ entry.number }} 期，{{ entry.pages | replace: '--', '–' }} 页{% endif %}{% if entry.doi %}　DOI {{ entry.doi }}{% endif %}</p>
+  </div>
+</div>

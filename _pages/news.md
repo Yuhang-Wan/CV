@@ -1,7 +1,8 @@
 ---
-layout: page
-title: news
+layout: academic
+title: News
+zh: 学术动态
 permalink: /news/
 ---
-
-{% include news.liquid %}
+{% assign count = site.news | size %}
+{% include news-academic.liquid limit=count %}
