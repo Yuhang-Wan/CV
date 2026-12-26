@@ -16,8 +16,8 @@
     <meta name="author" content="{{ profile.name_en }}">
     <link rel="canonical" href="{{ page.url | absolute_url }}">
     <link rel="alternate" type="application/atom+xml" title="News" href="{{ '/feed.xml' | relative_url }}">
-    <link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url }}">
-    <script defer src="{{ '/assets/js/academic.js' | relative_url }}"></script>
+    <link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url | bust_file_cache }}">
+    <script defer src="{{ '/assets/js/academic.js' | relative_url | bust_file_cache }}"></script>
     {% if page.lab %}
       <link rel="stylesheet" href="{{ '/assets/css/atlas.css' | relative_url }}">
       <script defer src="{{ '/assets/atlas/world.js' | relative_url }}"></script>
