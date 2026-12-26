@@ -293,9 +293,12 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 /* Equal plates use the full terrain map's proportions. The mobility map
    fills the same width, with the excess height clipped equally at both ends. */
 .work-grid .work-image { aspect-ratio:2190/1280; }
+.work-grid .art-loess > img { object-position:center 9%; }
+/* Keep the land extent in view, from the western border to the northeast and Hainan. */
+.work-grid .art-tian2026neilu > img { width:111%; max-width:none; object-position:left top; }
 .work-grid .art-informal > img { object-position:center; }
 .work-grid .art-wan2026jieguan > img { object-fit:contain; }
-.work-link:is(:hover,:focus-visible) .work-image.art-wan2026jieguan > img { transform:none; }
+.work-link:is(:hover,:focus-visible) .work-image:is(.art-wan2026jieguan,.art-tian2026neilu) > img { transform:none; }
 /* Give the network the full plate height. The locator reuses the southern extent
    of the same 1206 × 900 map, with no second data source or projection. */
 .art-national { background:#07172a; }
@@ -324,7 +327,6 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 }
 /* Keep both figures framed vertically when the homepage plates widen. */
 .work-grid .art-national > img { width:auto; height:138%; }
-.work-grid .islands { width:10.8%; }
 .work-grid .art-mizhi > img {
   width:auto; height:125%;
   /* Keep the central drawing without fragments of the two side captions. */
@@ -332,9 +334,10 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 }
 :is(.work-link,.explore):is(:hover,:focus-visible) .work-image:is(.art-mizhi,.art-national) > img { transform:scale(1.02); }
 .work-link:focus-visible { outline-offset:6px; }
-.work-title { display:flex; align-items:baseline; justify-content:space-between; gap:5px; margin-top:13px; font:600 clamp(15px,1.16vw,18px)/1.3 var(--sans); letter-spacing:-.025em; }
-.work-title .arrow { font:400 16px/1 var(--sans); color:var(--accent); }
-.work-zh { display:block; margin-top:5px; font-size:15px; color:var(--sub); }
+.work-title { display:block; margin-top:13px; font:600 clamp(14px,7.25cqi,16px)/1.4 var(--sans); letter-spacing:-.02em; }
+.work-title .arrow { float:right; margin:2px 0 0 5px; font:400 16px/1 var(--sans); color:var(--accent); }
+.work-zh { display:block; margin-top:5px; font-size:clamp(14px,8cqi,15px); line-height:1.65; color:var(--sub); }
+.project-study h3 span { word-break:keep-all; text-wrap:balance; line-break:strict; }
 .work-link:hover,.work-link:focus-visible { color:var(--accent); text-decoration:none; }
 .work-link:hover .arrow { transform:translate(2px,-2px); }
 .section-hero .hero-inner { min-height:clamp(218px,18vw,264px); display:flex; align-items:center; }
@@ -357,6 +360,24 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .tags { color: var(--sub); margin-top: auto; font: 14px/1.7 Consolas,var(--zh); }
 .repo .actions { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; gap: 12px 22px; font-size: 15px; }
 .repo .actions span { font-weight: 400; }
+.project-study {
+  display:grid; grid-template-columns:46% minmax(0,1fr); column-gap:var(--gap);
+  grid-template-areas:"title title" "map intro" "map abstract" "source abstract";
+  grid-template-rows:auto auto auto 1fr;
+  align-items:start; padding-bottom:24px; border-bottom:1px solid var(--line);
+}
+.project-study [data-zoom] { grid-area:map; cursor:zoom-in; }
+.project-study figcaption { display:contents; }
+.project-study h3 { grid-area:title; font:400 clamp(24px,2vw,30px)/1.2 var(--display); margin-bottom:20px; text-wrap:balance; }
+.project-study h3 span { display:block; margin-top:6px; font-size:17px; line-height:1.55; }
+.project-study p[lang="en"] { grid-area:intro; line-height:1.55; }
+.project-study p[lang="zh-CN"] { grid-area:abstract; }
+.project-study figcaption a { grid-area:source; justify-self:start; margin-top:10px; font-size:15px; }
+@media (min-width:741px) and (max-width:960px) {
+  .project-study { grid-template-areas:"title title" "map intro" "source intro" "abstract abstract"; grid-template-rows:auto; }
+  .project-study p[lang="en"] { align-self:center; }
+  .project-study p[lang="zh-CN"] { margin-top:14px; }
+}
 .repo:target,.resource:target { outline: 2px solid var(--accent); outline-offset: 10px; border-radius: 4px; }
 @media(max-width:1150px) {
   :root { --gutter:3.6vw; }
@@ -368,7 +389,6 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   .contact .address { grid-column:2; }
   .home-columns .timeline li { grid-template-columns:1fr; gap:4px; }
   .home-columns .paper { grid-template-columns:1fr; }
-  .work-title { font-size:15px; }
   .work-title .arrow { font-size:15px; }
   .home-columns .paper > .paper-image { width:124px; margin:0; }
 }
@@ -435,6 +455,8 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   .home-body section { padding-top:21px; }
   .section-body { padding:30px 0 50px; }
   .home-columns,.repo-grid { grid-template-columns:1fr; gap:32px; }
+  .project-study { grid-template-columns:1fr; grid-template-rows:auto; grid-template-areas:"title" "map" "source" "intro" "abstract"; }
+  .project-study figcaption a { margin-bottom:16px; }
   .home-columns { margin-block:36px; }
   .section-top { align-items:baseline; margin-bottom:18px; }
   .section-top > a { font-size:14px; }
@@ -445,9 +467,9 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   .work-filter button { font-size:14px; }
   .work-filter button span { display:block; text-align:left; margin:2px 0 0; font-size:14px; }
   .work-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; }
-  .work-grid:has(li:nth-child(5):not([hidden])):has(li:first-child:not([hidden])) > li:first-child { grid-column:1/-1; }
-  .work-title { margin-top:8px; font-size:15px; }
-  .work-zh { font-size:clamp(12px,9.7cqi,14px); margin-top:3px; text-wrap:balance; }
+  .work-grid:has(> :nth-child(3 of :not([hidden]))) > :nth-child(1 of :not([hidden])) { grid-column:1/-1; }
+  .work-title { margin-top:8px; font-size:clamp(14px,7.25cqi,15px); }
+  .work-zh { font-size:clamp(13px,9.7cqi,14px); margin-top:3px; }
   .section-hero .hero-inner { padding:25px 0 var(--foot); }
   .section-hero h1 { font-size:clamp(32px,8.5vw,44px); }
   .section-hero h1 [lang="zh-CN"] { display:block; margin:6px 0 0; }
@@ -480,12 +502,12 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   .more-bio i { width:21px; height:21px; }
   .brand { font-size:18px; }
   .jump { gap:6px; }
-  .work-title { font-size:14px; }
   .work-title .arrow { display:none; }
   .home-columns .section-top h2 { font-size:21px; }
 }
-@container (max-width: 158px) {
+@container (max-width: 178px) {
   .work-title .arrow { display:none; }
+  .work-zh { letter-spacing:0; }
 }
 /* Motion is optional. Native navigation, disclosure and focus do not wait for it. */
 @keyframes appear { from { opacity:0; transform:translateY(10px); } }
