@@ -16,7 +16,7 @@ Yuhang Wan’s academic website presents research on Human Data and Spatial Inte
 
 ## 阅读与使用 · Using the site
 
-- 按 **Ctrl + K** 或 **⌘ + K** 搜索网站。用简历页的 **Print / PDF** 按钮打印或保存简历。
-- Press **Ctrl + K** or **⌘ + K** to search the site. Select **Print / PDF** on the CV page to print or save a copy.
+- 按 **Ctrl + K** 或 **⌘ + K** 搜索网站。在简历页的 **Print / PDF** 下选择 **中文版** 或 **English**，即可打印对应语言的简历或保存为 PDF。
+- Press **Ctrl + K** or **⌘ + K** to search the site. On the CV page, choose **中文版** (Chinese) or **English** under **Print / PDF** to print or save a single-language PDF.
 
 [项目 · Projects](https://yuhang-wan.github.io/CV/projects/)　·　[奖项与报告 · Awards & Talks](https://yuhang-wan.github.io/CV/awards/)　·　[代码与数据 · Code & Data](https://yuhang-wan.github.io/CV/repositories/)　·　[许可 · License](LICENSE)

@@ -1,7 +1,7 @@
 <ul class="timeline">
   {% for item in include.items %}
     <li>
-      <span class="year">{{ item.year | replace: '至今', 'Present' }}</span>
+      <span class="year">{{ item.year | replace: '至今', '<span lang="en">Present</span><span class="print-only" lang="zh-CN">至今</span>' }}</span>
       <div>
         {% if item.en or item.institution_en %}
           <strong class="cv-en" lang="en">

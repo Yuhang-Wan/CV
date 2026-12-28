@@ -377,6 +377,24 @@
       }
     };
   }
-  const printButton = $("[data-print]");
-  if (printButton) printButton.onclick = () => window.print();
+  const resume = $("main.resume");
+  if (resume) {
+    const title = document.title, pageLang = document.documentElement.lang;
+    for (const button of all("[data-print]", resume)) {
+      button.onclick = () => {
+        resume.dataset.printLang = button.dataset.print;
+        window.print();
+      };
+    }
+    window.addEventListener("beforeprint", () => {
+      const lang = resume.dataset.printLang || "zh-CN";
+      const name = $(`.cv-heading h2 [lang="${lang}"]`, resume).textContent;
+      document.documentElement.lang = lang;
+      document.title = lang === "en" ? name + " - CV" : name + " - 学术简历";
+    });
+    window.addEventListener("afterprint", () => {
+      document.documentElement.lang = pageLang;
+      document.title = title;
+    });
+  }
 })();
