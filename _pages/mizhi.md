@@ -3,7 +3,7 @@ layout: academic
 zh: “社会—空间”视角下古城“自更新”路径与模式探索——以米脂古城为例
 title: 'Exploration of the Path and Mode of "Self-Renewal" of Ancient City from the Perspective of "Socio-Space": A Case Study of Mizhi Ancient City'
 permalink: /mizhi/
-parent: /visualizations/
+parent: /research/
 ---
 <article class="essay">
   <div class="kicker">Abstract　/　<span lang="zh-CN">论文提要</span></div>
@@ -90,7 +90,7 @@ parent: /visualizations/
     <h2>Sources <small lang="zh-CN">延伸阅读</small></h2>
     <p lang="en">The Chinese passages reproduce the published abstract and selected sections of the article and thesis. Figure and reference numbers follow the originals. The English summaries are written for this page.</p>
     <p lang="zh-CN">中文提要与正文节选自田达睿、万雨杭发表于《城市规划学刊》的论文（2024 年第 6 期，第 87、91–93 页）及万雨杭的硕士学位论文（2025 年，第 20 页）。图号和引文序号沿用原文，英文为专题概述。</p>
-    <div class="actions"><a href="https://doi.org/10.16361/j.upf.202406012">2024 · Urban Planning Forum ↗</a><a href="{{ '/publications/' | relative_url }}#wan2025thesis">2025 · Master’s thesis →</a><a href="{{ '/visualizations/' | relative_url }}">Gallery / 返回图集 →</a></div>
+    <div class="actions"><a href="https://doi.org/10.16361/j.upf.202406012">2024 · Urban Planning Forum ↗</a><a href="{{ '/publications/' | relative_url }}#wan2025thesis">2025 · Master’s thesis →</a><a href="{{ '/research/' | relative_url }}">Research <span lang="zh-CN">研究方向</span> →</a></div>
   </section>
 </article>
 {% include figure-viewer.liquid gallery=true %}

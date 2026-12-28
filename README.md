@@ -1,6 +1,6 @@
 # CV（个人履历）
 
-**[万雨杭 · Yuhang Wan](https://yuhang-wan.github.io/CV/)**　|　[简历 · CV](https://yuhang-wan.github.io/CV/cv/)　|　[研究方向 · Research](https://yuhang-wan.github.io/CV/research/)　|　[学术成果 · Publications](https://yuhang-wan.github.io/CV/publications/)　|　[研究图集 · Visualizations](https://yuhang-wan.github.io/CV/visualizations/)
+**[万雨杭 · Yuhang Wan](https://yuhang-wan.github.io/CV/)**　|　[简历 · CV](https://yuhang-wan.github.io/CV/cv/)　|　[研究方向 · Research](https://yuhang-wan.github.io/CV/research/)　|　[学术成果 · Publications](https://yuhang-wan.github.io/CV/publications/)
 
 ## 主题设计
 
@@ -19,4 +19,4 @@ Yuhang Wan’s academic website presents research on Human Data and Spatial Inte
 - 按 **Ctrl + K** 或 **⌘ + K** 搜索网站。用简历页的 **Print / PDF** 按钮打印或保存简历。
 - Press **Ctrl + K** or **⌘ + K** to search the site. Select **Print / PDF** on the CV page to print or save a copy.
 
-[项目 · Projects](https://yuhang-wan.github.io/CV/projects/)　·　[荣誉与报告 · Awards & Talks](https://yuhang-wan.github.io/CV/awards/)　·　[代码与数据 · Code & Data](https://yuhang-wan.github.io/CV/repositories/)　·　[许可 · License](LICENSE)
+[项目 · Projects](https://yuhang-wan.github.io/CV/projects/)　·　[奖项与报告 · Awards & Talks](https://yuhang-wan.github.io/CV/awards/)　·　[代码与数据 · Code & Data](https://yuhang-wan.github.io/CV/repositories/)　·　[许可 · License](LICENSE)

@@ -33,5 +33,5 @@ nav_zh: 简历
   {% bibliography --template compact-record --group_by none %}
   <p class="annotation">† <span class="cv-en" lang="en">Corresponding author · </span><span lang="zh-CN">通讯作者</span></p>
 </section>
-<section><h2>Awards <small lang="zh-CN">获奖荣誉</small></h2>{% include timeline-academic.liquid items=cv.awards compact=true %}</section>
+<section><h2>Awards <small lang="zh-CN">奖项</small></h2>{% include timeline-academic.liquid items=cv.awards compact=true %}</section>
 <section><h2>Talks <small lang="zh-CN">学术报告</small></h2>{% include timeline-academic.liquid items=cv.talks compact=true %}</section>

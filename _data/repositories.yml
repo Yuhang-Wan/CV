@@ -23,7 +23,7 @@ github_repos:
     title: Academic CV
     kind: 个人学术主页
     kind_en: Academic website
-    description: 中英双语学术主页，围绕人类数据与空间智能展示论文、规划实践和研究图集。中国城际人口流动专题提供流向图和全国统计，米脂古城专题结合论文图解与期刊全文介绍古城自更新。支持站内搜索、图表放大和简历打印。
+    description: 中英双语学术主页，介绍人类数据与空间智能领域的研究成果和规划实践。中国城际人口流动专题提供流向图和全国统计，米脂古城专题结合论文图解与期刊全文介绍古城自更新。支持站内搜索、图表放大和简历打印。
     en: A bilingual academic website on human data and spatial intelligence. Explore intercity flows and national statistics, read the illustrated Mizhi study alongside the journal article, or browse publications and planning projects. The site also supports search, zoomable figures and a printable CV.
     tags: [Jekyll, Liquid, BibTeX]
     art: network
