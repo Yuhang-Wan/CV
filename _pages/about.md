@@ -71,7 +71,10 @@ hero: home
   </div>
   <section class="contact">
     <h2>Contact <small lang="zh-CN">联系</small></h2>
-    <p class="contact-mail"><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+    <p class="contact-mail">
+      <a href="mailto:{{ site.email }}">{{ site.email }}</a><br>
+      <a href="https://github.com/{{ site.github_username }}" rel="me">GitHub · {{ site.github_username }}</a>
+    </p>
     <div class="address">
     {% capture university_en %}<a href="{{ p.school_url }}">{{ p.school_en }}</a>{% endcapture %}
     <p lang="en">{{ p.address_en | replace: p.school_en, university_en }}</p>

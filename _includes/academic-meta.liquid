@@ -1,0 +1,59 @@
+{% assign canonical = page.url | absolute_url %}
+{% capture full_name %}{{ profile.name_en }} {{ profile.name }}{% endcapture %}
+{% if page.permalink == '/' %}
+  {% capture search_title %}{{ full_name }} | 个人学术主页 · {{ profile.school }}{% endcapture %}
+  {% capture summary %}{{ profile.name }}（{{ profile.name_en }}），{{ profile.school }}{{ profile.position }}，研究方向为{{ profile.focus }}。个人学术主页收录城际人口流动与城镇网络研究、论文、简历和 GitHub 开源项目。 Academic homepage of {{ profile.name_en }} at {{ profile.school_en }}.{% endcapture %}
+{% else %}
+  {% assign english_title = page.title_en | default: page.title %}
+  {% assign chinese_title = page.zh | default: page.title | strip_html %}
+  {% capture search_title %}{{ english_title }}{% unless page.parent %} {{ chinese_title }}{% endunless %} · {{ full_name }}{% endcapture %}
+  {% if page.section == 'news' %}
+    {% assign summary = content | strip_html | split: ' ' | join: ' ' | strip %}
+  {% elsif page.parent == '/research/' %}
+    {% capture summary %}{{ chinese_title }}。{{ profile.name }}（{{ profile.name_en }}）的研究专题，{{ profile.school }}。{{ english_title }}{% endcapture %}
+  {% else %}
+    {% capture summary %}{{ profile.name }}（{{ profile.school }}） · {{ chinese_title }}。{{ english_title }} · {{ profile.name_en }}, {{ profile.school_en }}.{% endcapture %}
+  {% endif %}
+{% endif %}
+<title>{{ search_title | escape }}</title>
+{% if page.permalink == '/404.html' %}
+  <meta name="robots" content="noindex">
+{% else %}
+  <meta name="description" content="{{ page.description | default: summary | escape_once }}">
+{% endif %}
+<meta name="author" content="{{ full_name | escape }}">
+<link rel="canonical" href="{{ canonical | escape }}">
+
+{% if page.permalink == '/' %}
+  {% if site.enable_google_verification and site.google_site_verification and site.google_site_verification != empty %}
+    <meta name="google-site-verification" content="{{ site.google_site_verification | escape }}">
+  {% endif %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": {{ canonical | jsonify }},
+      "name": {{ search_title | jsonify }},
+      "inLanguage": ["en", "zh-CN"],
+      "mainEntity": {
+        "@type": "Person",
+        "@id": {{ canonical | append: '#person' | jsonify }},
+        "name": {{ profile.name_en | jsonify }},
+        "alternateName": {{ profile.name | jsonify }},
+        "url": {{ canonical | jsonify }},
+        "image": {{ '/assets/img/prof_pic.jpg' | absolute_url | jsonify }},
+        "jobTitle": {{ profile.position_en | jsonify }},
+        "affiliation": {
+          "@type": "CollegeOrUniversity",
+          "name": {{ profile.school_en | jsonify }},
+          "alternateName": {{ profile.school | jsonify }},
+          "url": {{ profile.school_url | jsonify }}
+        },
+        "sameAs": [
+          {{ 'https://github.com/' | append: site.github_username | jsonify }},
+          {{ 'https://orcid.org/' | append: site.orcid_id | jsonify }}
+        ]
+      }
+    }
+  </script>
+{% endif %}

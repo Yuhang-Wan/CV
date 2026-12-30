@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="en">
-  {% assign english_title = page.title_en | default: page.title %}
   {% assign profile = site.data.cv.profile %}
   {% assign navigation = site.pages | where: 'nav', true | sort: 'nav_order' %}
   {% assign root = '/' | relative_url %}
@@ -11,10 +10,7 @@
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#04070c">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% if page.permalink != '/' %}{{ english_title | escape }} · {% endif %}{{ profile.name_en }} {{ profile.name }}</title>
-    <meta name="description" content="{{ english_title | escape }} · {{ site.description | strip | escape }}">
-    <meta name="author" content="{{ profile.name_en }}">
-    <link rel="canonical" href="{{ page.url | absolute_url }}">
+    {% include academic-meta.liquid %}
     <link rel="alternate" type="application/atom+xml" title="News" href="{{ '/feed.xml' | relative_url }}">
     <link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url | bust_file_cache }}">
     <script defer src="{{ '/assets/js/academic.js' | relative_url | bust_file_cache }}"></script>
