@@ -28,10 +28,7 @@ function createAtlasMap(raw,study) {
   const contextOnly=!study.paths;
   const names=raw.countries.map(([x,y,en,zh,rank])=>({v:xyz(x,y),en,zh,rank}));
   const places=raw.capitals.map(([x,y,en,rank])=>({v:xyz(x,y),en,rank}));
-  if(contextOnly){
-    names.unshift({v:xyz(101,36),en:"CHINA",zh:"中国",rank:1,home:true});
-    places.unshift({v:xyz(116.4,39.9),en:"Beijing",rank:1});
-  }
+  if(contextOnly)places.unshift({v:xyz(116.4,39.9),en:"Beijing",rank:1});
   const config={borders:true,cities:true,water:true,labels:true,grid:true};
   function draw(g,W,H,X,Y,R,lon,lat,mini=false,cityCode=0){
     const sx=Math.sin(lon),cx=Math.cos(lon),sy=Math.sin(lat),cy=Math.cos(lat);
@@ -85,7 +82,7 @@ function createAtlasMap(raw,study) {
     sea.addColorStop(0,"#071726");sea.addColorStop(.8,"#071321");sea.addColorStop(1,"#0c2134");
     g.fillStyle=sea;g.fillRect(0,0,W,H);
     for(const r of land)pen(r,r.code?"#112a47":mini?"#0f2234":"#162c3e",config.borders?(mini?"#23394d":"#506778"):"#162c3e",mini ? .6:.86);
-    for(const r of home)pen(r,r.code?(mini?"#0d2136":contextOnly?"#164776":"#102a47"):null,config.borders?(r.code?(contextOnly?"#5792be":"#41617f"):"#728fa7"):null,r.code ? .78:1.15);
+    for(const r of home)pen(r,r.code?(mini?"#0d2136":"#102a47"):null,config.borders?(r.code?"#41617f":"#728fa7"):null,r.code ? .78:1.15);
     if(config.water){
       for(const r of water)pen(r,"#06172b","#35607b",.58);
       if(R>270)for(const r of rivers)pen(r,null,mini?"#24516f":contextOnly?"#4785a9":R>1450?"#29658a":"#2c5778",R>1600?1.12:.7);
@@ -122,7 +119,7 @@ function createAtlasMap(raw,study) {
       blocked.push([x,y,width]);
       if(city){g.fillStyle="#82b1c6";g.beginPath();g.arc(x,y+9,2,0,tau);g.fill();}
       g.lineWidth=3;g.strokeStyle="#091525bf";g.strokeText(str,x,y);
-      g.fillStyle=p.home?"#fff":city?"#86a6b8":"#a2b9c9";g.fillText(str,x,y);
+      g.fillStyle=city?"#86a6b8":"#a2b9c9";g.fillText(str,x,y);
     }
     g.save();g.textAlign="center";
     if(contextOnly&&R>470)drawName(places[0],true);
@@ -131,6 +128,68 @@ function createAtlasMap(raw,study) {
     g.restore();
   }
   return {draw,labels,config};
+}
+
+// The transparent figure is orthographic, centred on 105° E, 35° N. Its
+// side is one globe radius. No per-city records are used for the two views.
+function createNetworkLayer(img){
+  const rad=Math.PI/180,lon0=105*rad,lat0=35*rad;
+  const s0=Math.sin(lat0),c0=Math.cos(lat0);
+  const centre=[c0*Math.sin(lon0),s0,c0*Math.cos(lon0)];
+  const canvas=document.createElement("canvas"),pen=canvas.getContext("2d",{willReadFrequently:true});
+  // Filter fine strokes before shrinking to a small globe. Each level
+  // stores only the rendered colour and opacity of the same illustration.
+  const levels=new Map();
+  for(let size=img.naturalWidth;size>=64;size/=2){
+    canvas.width=canvas.height=size;
+    pen.imageSmoothingQuality="high";
+    pen.drawImage(img,0,0,size,size);
+    levels.set(size,new Uint32Array(pen.getImageData(0,0,size,size).data.buffer));
+  }
+  let frame,rgba;
+  return function draw(g,W,H,X,Y,R,lon,lat,ratio,project){
+    const [mx,my,depth]=project(centre);
+    // All visible ink lies within half a radius of the figure centre.
+    const pad=.52*R;
+    const left=Math.max(0,Math.floor(mx-pad)),right=Math.min(W,Math.ceil(mx+pad));
+    const top=Math.max(0,Math.floor(my-pad)),bottom=Math.min(H,Math.ceil(my+pad));
+    if(depth<-.52||left>=right||top>=bottom)return;
+    g.save();
+    g.globalCompositeOperation="lighter";
+    if(lon===lon0&&lat===lat0){
+      g.imageSmoothingQuality="high";
+      g.drawImage(img,X-R/2,Y-R/2,R,R);
+    }else{
+      // Invert the current camera on the visible hemisphere, then project
+      // onto the original plate. Reject the antipode of the source as well.
+      const scale=Math.min(ratio,Math.sqrt(1200000/((right-left)*(bottom-top))));
+      const w=Math.ceil((right-left)*scale),h=Math.ceil((bottom-top)*scale);
+      if(!frame||canvas.width!==w||canvas.height!==h){
+        canvas.width=w;canvas.height=h;
+        frame=pen.createImageData(w,h);
+        rgba=new Uint32Array(frame.data.buffer);
+      }else rgba.fill(0);
+      const size=Math.min(img.naturalWidth,Math.max(64,2**Math.round(Math.log2(R*scale))));
+      const source=levels.get(size);
+      const sd=Math.sin(lon-lon0),cd=Math.cos(lon-lon0),sl=Math.sin(lat),cl=Math.cos(lat);
+      const dx=(right-left)/w,dy=(bottom-top)/h;
+      for(let j=0;j<h;j++){
+        const v=(top+(j+.5)*dy-Y)/R;
+        for(let i=0;i<w;i++){
+          const u=(left+(i+.5)*dx-X)/R,r=1-u*u-v*v;
+          if(r<0)continue;
+          const z=Math.sqrt(r),north=z*sl-v*cl,forward=z*cl+v*sl;
+          const t=forward*cd-u*sd;
+          if(t*c0+north*s0<0)continue;
+          const x=Math.floor((.5+u*cd+forward*sd)*size),y=Math.floor((.5+t*s0-north*c0)*size);
+          if(x>=0&&x<size&&y>=0&&y<size)rgba[j*w+i]=source[y*size+x];
+        }
+      }
+      pen.putImageData(frame,0,0);
+      g.drawImage(canvas,left,top,right-left,bottom-top);
+    }
+    g.restore();
+  };
 }
 
 function buildHolidayBars(study,$,node){
@@ -159,15 +218,29 @@ function buildHolidayBars(study,$,node){
   panel.append(node("p","chart-tip","2022–2026 means · Bars show gradient shares. Changes in percentage points. / 五年均值，条形为梯度占比，梯度与旋度变化均以百分点计。表 6-10"));
 }
 
-// Keep the published plate separate from the rotating geographic reference.
-// No routes are inferred from the artwork or from the national totals.
-function mountFlowPlate($,setView){
+// All three views show the same published window of domestic driving flows.
+function mountFlowPlate($,setView,onNetwork){
   const atlas=$("atlas"),sphere=$("sphere"),plate=$("flow-plate");
   const tools=$("map-tools"),tab=$("flows-view"),layers=$("geo-tools").querySelector(".layers");
   sphere.after(plate);
   const img=plate.querySelector("img"),flag=$("sample-flag");
   const legend=$("layer-city"),cn=atlas.querySelector(".geo-support");
-  const baseLabel=[legend.textContent,cn.textContent];
+  const network=$("network-plate");
+  let ready=false,failed=false;
+  function caption(){
+    if(plate.hidden&&!ready){
+      legend.textContent=failed?"Network unavailable · See Flows":"Loading flow network…";
+      cn.textContent=failed?"网络图层加载失败，请切换到 Flows 查看原图":"正在加载城际网络…";
+    }else{
+      legend.textContent="16–29 Oct 2026 · Top 3 domestic driving destinations per Chinese city";
+      cn.textContent="2026 年 10 月 16–29 日 · 中国各城实驾流出前三位，仅含国内联系";
+    }
+  }
+  network.decode().then(()=>{
+    onNetwork(createNetworkLayer(network));
+    ready=true;
+    caption();
+  }).catch(()=>{failed=true;caption();});
   let scale=1,x=0,y=0,drag=null;
   function render(){
     const dx=plate.clientWidth*(scale-1)/2,dy=plate.clientHeight*(scale-1)/2;
@@ -215,17 +288,15 @@ function mountFlowPlate($,setView){
     plate.hidden=$("open-plate").hidden=!photo;
     sphere.inert=flag.hidden=layers.hidden=photo;
     tab.setAttribute("aria-pressed",String(photo));
+    caption();
     if(photo){
       for(const id of ["national-view","world-view"])$(id).setAttribute("aria-pressed","false");
-      legend.textContent="16–29 Oct 2026 · Up to three outbound destinations per city";
-      cn.textContent="2026 年 10 月 16–29 日 · 各城实驾流出前三位";
       zoomBy(0);
     }else{
-      legend.textContent=baseLabel[0];cn.textContent=baseLabel[1];
       setView(true,world);
     }
   }
-  tools.setAttribute("aria-label","Flow map or reference globe / 流向图与参照底图");
+  tools.setAttribute("aria-label","Intercity flow views / 城际流动网络视图");
   tab.hidden=false;
   tab.onclick=()=>display(true);
   $("national-view").onclick=()=>display(false);
@@ -268,10 +339,9 @@ function mountSummary($){
   $("center").title="Reset view / 复位";
   $("center").setAttribute("aria-label",$("center").title);
   $("national-view").title="China / 全国";
-  $("sphere").setAttribute("aria-label","Study area. Drag or use arrow keys to rotate. Scroll to zoom. 研究范围，拖拽或按方向键旋转，滚轮缩放。");
+  $("world-view").title="Chinese intercity flows on the globe / 在世界地图上查看中国城际联系";
+  $("sphere").setAttribute("aria-label","China’s intercity driving network. Drag or use arrow keys to rotate. Scroll to zoom. 中国城际实驾联系网络，拖拽或按方向键旋转，滚轮缩放。");
   $("map-tools").hidden=$("geo-tools").hidden=false;
-  $("layer-city").textContent="Study area · China";
-  atlas.querySelector(".geo-support").textContent="中国研究范围 · 底图仅作参照";
   $("sample-flag").innerHTML="Scroll to zoom · Drag to rotate<br><span lang='zh-CN'>滚轮缩放 · 拖动旋转</span>";
   for(const el of [$("local-view"),$("orbit-play"),$("sample-help"),atlas.querySelector(".atlas-stage"),atlas.querySelector(".local-csv")])el.hidden=true;
   $("findings").hidden=false;
@@ -1174,9 +1244,10 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   // part of the public build, the portable source or the sample CSV.
   const catalog=location.protocol==="file:"&&$("obs-toolbar")?window.localObservations:null;
   let observed=null;
-  // The web edition receives four aggregate findings and a geographic basemap.
+  // The web edition has aggregate findings, geography and a raster flow figure.
   const study=catalog?window.localStudy:$("obs-toolbar")&&window.atlasResults;
   const summaryOnly=!!study&&!catalog;
+  let networkLayer=null;
   let world=false;
   const zones = study?.groups || {};
   let national=false, partner=null, annual=true, windowData=new Map();
@@ -1208,6 +1279,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
       }
       mapPen.clearRect(0,0,W,H);
       geo.draw(mapPen,W,H,cx,cy,R,lon,lat,false,cityCode);
+      if(networkLayer)networkLayer(mapPen,W,H,cx,cy,R,lon,lat,ratio,project);
       geo.labels(mapPen,W,H,cx,cy,R,lon,lat);
       mapKey=key;
     }
@@ -1523,10 +1595,10 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
   function fit(){
     stopWheel();
     if(!W||!H)return;
-    if((observed||summaryOnly)&&world){lon=104*rad;lat=30*rad;zoom=1;return;}
+    if(observed&&world){lon=104*rad;lat=30*rad;zoom=1;return;}
     if(summaryOnly){
       lon=105*rad;lat=35*rad;
-      zoom=clamp(min((W-20)/1.12,(H-100)/.82)/(min(W,H)*.425),1,2.75);
+      zoom=world?1:clamp(min((W-20)/1.04,(H-78)/.75)/(min(W,H)*.425),1,2.75);
       return;
     }
     lon=focus.x*rad;lat=focus.y*rad;
@@ -1689,7 +1761,8 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     zoomAt(end?wheelGoal:zoom*Math.exp(diff*(1-Math.exp(-dt/38))),anchorX,anchorY);
     wheelFrame=end?0:requestAnimationFrame(wheelTick);
   }
-  $("plus").onclick=()=>{stopWheel();zoomAt(min(500,zoom*1.3),0,0);};
+  const zoomLimit=summaryOnly?10:500;
+  $("plus").onclick=()=>{stopWheel();zoomAt(min(zoomLimit,zoom*1.3),0,0);};
   $("minus").onclick=()=>{stopWheel();zoomAt(max(.65,zoom/1.3),0,0);};
   if($("map-tools")){
     $("national-view").onclick=()=>setView(true);
@@ -1704,7 +1777,7 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
       const unit=e.deltaMode===1?32:e.deltaMode===2?H:1;
       const step=clamp(e.deltaY*unit,-180,180);
       const start=wheelFrame?wheelGoal:zoom;
-      const next=clamp(start*Math.exp(-.002*step),.65,500);
+      const next=clamp(start*Math.exp(-.002*step),.65,zoomLimit);
       if(next===start)return;
       e.preventDefault();
       const bounds=view.getBoundingClientRect();
@@ -1795,7 +1868,11 @@ function createMobilityReport({catalog,study,dataFor,node,$,motion,linksFor,open
     mountSummary($);
     initFindings();
     setView(true);
-    mountFlowPlate($,setView);
+    mountFlowPlate($,setView,layer=>{
+      networkLayer=layer;
+      mapKey="";
+      redraw();
+    });
     const deepLink=()=>{
       const id=location.hash.slice(1);
       if(id==="holiday-table")studyTab(3);
