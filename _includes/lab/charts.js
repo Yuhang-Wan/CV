@@ -24,15 +24,29 @@ function buildHolidayBars(study,$,node){
   panel.append(node("p","chart-tip","2022–2026 means · Bars show gradient shares. Changes in percentage points. / 五年均值，条形为梯度占比，梯度与旋度变化均以百分点计。表 6-10"));
 }
 
-// Keep the published plate separate from the rotating geographic reference.
-// No routes are inferred from the artwork or from the national totals.
-function mountFlowPlate($,setView){
+// All three views show the same published window of domestic driving flows.
+function mountFlowPlate($,setView,onNetwork){
   const atlas=$("atlas"),sphere=$("sphere"),plate=$("flow-plate");
   const tools=$("map-tools"),tab=$("flows-view"),layers=$("geo-tools").querySelector(".layers");
   sphere.after(plate);
   const img=plate.querySelector("img"),flag=$("sample-flag");
   const legend=$("layer-city"),cn=atlas.querySelector(".geo-support");
-  const baseLabel=[legend.textContent,cn.textContent];
+  const network=$("network-plate");
+  let ready=false,failed=false;
+  function caption(){
+    if(plate.hidden&&!ready){
+      legend.textContent=failed?"Network unavailable · See Flows":"Loading flow network…";
+      cn.textContent=failed?"网络图层加载失败，请切换到 Flows 查看原图":"正在加载城际网络…";
+    }else{
+      legend.textContent="16–29 Oct 2026 · Top 3 domestic driving destinations per Chinese city";
+      cn.textContent="2026 年 10 月 16–29 日 · 中国各城实驾流出前三位，仅含国内联系";
+    }
+  }
+  network.decode().then(()=>{
+    onNetwork(createNetworkLayer(network));
+    ready=true;
+    caption();
+  }).catch(()=>{failed=true;caption();});
   let scale=1,x=0,y=0,drag=null;
   function render(){
     const dx=plate.clientWidth*(scale-1)/2,dy=plate.clientHeight*(scale-1)/2;
@@ -80,17 +94,15 @@ function mountFlowPlate($,setView){
     plate.hidden=$("open-plate").hidden=!photo;
     sphere.inert=flag.hidden=layers.hidden=photo;
     tab.setAttribute("aria-pressed",String(photo));
+    caption();
     if(photo){
       for(const id of ["national-view","world-view"])$(id).setAttribute("aria-pressed","false");
-      legend.textContent="16–29 Oct 2026 · Up to three outbound destinations per city";
-      cn.textContent="2026 年 10 月 16–29 日 · 各城实驾流出前三位";
       zoomBy(0);
     }else{
-      legend.textContent=baseLabel[0];cn.textContent=baseLabel[1];
       setView(true,world);
     }
   }
-  tools.setAttribute("aria-label","Flow map or reference globe / 流向图与参照底图");
+  tools.setAttribute("aria-label","Intercity flow views / 城际流动网络视图");
   tab.hidden=false;
   tab.onclick=()=>display(true);
   $("national-view").onclick=()=>display(false);
@@ -133,10 +145,9 @@ function mountSummary($){
   $("center").title="Reset view / 复位";
   $("center").setAttribute("aria-label",$("center").title);
   $("national-view").title="China / 全国";
-  $("sphere").setAttribute("aria-label","Study area. Drag or use arrow keys to rotate. Scroll to zoom. 研究范围，拖拽或按方向键旋转，滚轮缩放。");
+  $("world-view").title="Chinese intercity flows on the globe / 在世界地图上查看中国城际联系";
+  $("sphere").setAttribute("aria-label","China’s intercity driving network. Drag or use arrow keys to rotate. Scroll to zoom. 中国城际实驾联系网络，拖拽或按方向键旋转，滚轮缩放。");
   $("map-tools").hidden=$("geo-tools").hidden=false;
-  $("layer-city").textContent="Study area · China";
-  atlas.querySelector(".geo-support").textContent="中国研究范围 · 底图仅作参照";
   $("sample-flag").innerHTML="Scroll to zoom · Drag to rotate<br><span lang='zh-CN'>滚轮缩放 · 拖动旋转</span>";
   for(const el of [$("local-view"),$("orbit-play"),$("sample-help"),atlas.querySelector(".atlas-stage"),atlas.querySelector(".local-csv")])el.hidden=true;
   $("findings").hidden=false;

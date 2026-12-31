@@ -52,7 +52,6 @@ h3 { font-size: 19px; font-weight: 650; margin-bottom: 6px; }
 .section-top h2 a span { color:var(--accent); font:400 .69em var(--sans); margin-left:.25em; vertical-align:.12em; }
 .section-top h2 a:hover { color:var(--accent); text-decoration:none; }
 .citation { letter-spacing:normal; font-weight:400; margin-left:.5em; color:var(--sub); }
-.repo h3 a span { font:400 .7em var(--sans); }
 .section-top > a { font-size: 15px; }
 .timeline li,.planning li,.compact,.programs li { display: grid; grid-template-columns: 144px 1fr; gap: 20px; padding: 16px 0; }
 .timeline li + li,.planning li + li,.programs li + li,.resume .bibliography li + li { border-top: 1px solid var(--line); }
@@ -251,7 +250,7 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .contact .address p[lang="zh-CN"] { font-size:15px; }
 .contact h2 { margin:0; }
 .contact .address p+p { margin-top:5px; }
-.art-link,.repo-art svg { display:block; }
+.art-link { display:block; }
 
 /* Thumbnail columns share their outer edges with the masthead and text. */
 .work-filter { display:flex; align-items:baseline; gap:clamp(16px,2vw,32px); }
@@ -265,8 +264,6 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .work-link { display:block; color:var(--ink); }
 .work-image { position:relative; aspect-ratio:1.34; overflow:hidden; background:#17274b; }
 .work-image > img,.work-image > svg,.work-image .repo-art { display:block; width:100%; height:100%; object-fit:cover; }
-.work-image .repo-art { border-radius:0; }
-.work-image .repo-art svg { width:100%; height:100%; }
 /* Equal plates use the full terrain map's proportions. The mobility map
    fills the same width, with the excess height clipped equally at both ends. */
 .work-grid .work-image { aspect-ratio:2190/1280; }
@@ -329,11 +326,19 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
 .jump { gap:23px; flex-wrap:wrap; }
 .jump a::after { display:inline-block; content:"↓"; }
 .repo-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 36px; }
-.repo-art { position: relative; border-radius: 0; overflow: hidden; }
-.repo-art svg { width: 100%; height: auto; }
+.repo-art { display:block; container-type:inline-size; color:#fff; }
+.repo-name { font:400 clamp(30px,7.5cqw,56px)/clamp(46px,10cqw,74px) Georgia,serif; letter-spacing:-.033em; }
+.repo-art .arrow { margin-left:5px; font:400 18px var(--sans); color:var(--accent); vertical-align:4px; }
+.repo-sub { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin:4px 0 0 2px; }
+.repo-sub [lang] { font:400 15px/1.5 var(--zh); color:var(--sub); }
+.repo-art small { font:400 clamp(11px,2.14cqw,14px)/1.5 Arial,sans-serif; letter-spacing:.33em; text-transform:uppercase; color:#93c8ff; }
+.repo-art.library .repo-name { font-size:clamp(36px,8.93cqw,66px); letter-spacing:-.036em; color:#f4f9ff; }
+.repo-art.library small { color:#9adfff; letter-spacing:.25em; }
+.art-link:hover { text-decoration:none; }
+.art-link:is(:hover,:focus-visible) .repo-name { color:var(--accent); }
+.paper .acceptance { margin-top:3px; color:var(--accent); font-weight:500; }
 .repo { display: flex; flex-direction: column; }
-.repo h3 { font: bold 27px/1.4 var(--serif); margin: 18px 0 12px; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 14px; }
-.repo h3 > span { font: 500 15px var(--sans); color: var(--sub); }
+.repo h3 { margin:12px 0 18px; }
 .repo p[lang="zh-CN"] { margin-top:8px; margin-bottom:16px; }
 .repo-info { flex: 1; display: flex; flex-direction: column; }
 .tags { color: var(--sub); margin-top: auto; font: 14px/1.7 Consolas,var(--zh); }
@@ -455,7 +460,6 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   .jump { gap:10px; }
   .jump a { font-size:clamp(13px,3.6vw,14px); }
   .repo .actions { gap:8px 14px; }
-  .repo h3 { margin-top:12px; }
   .timeline li,.planning li,.compact { gap:7px; }
   .cv-heading,.filter,.footer,.footer nav,dialog form { gap:12px; }
   .filter { font-size:15px; }
@@ -507,8 +511,8 @@ main.wrap > p:has(> [lang="zh-CN"]) { color:var(--sub); font-size:15px; margin-t
   ::view-transition-old(root),::view-transition-new(root) { animation-duration:.2s; }
   .work-title .arrow,.jump a::after { transition:transform .25s var(--ease); }
   .jump a:hover::after { transform:translateY(3px); }
-  .repo-art svg,.work-image > img,.work-image > svg,.portrait { transition:transform .57s var(--ease); }
-  .work-link:is(:hover,:focus-visible) :is(svg,.work-image > img),.art-link:hover svg,.portrait-link:hover img { transform:scale(1.045); }
+  .work-image > img,.work-image > svg,.portrait { transition:transform .57s var(--ease); }
+  .work-link:is(:hover,:focus-visible) :is(svg,.work-image > img),.portrait-link:hover img { transform:scale(1.045); }
   dialog { opacity:0; transform:translateY(12px) scale(.99);
     transition:opacity .21s,transform .28s var(--ease),display .24s allow-discrete,overlay .24s allow-discrete; }
   dialog[open] { opacity:1; transform:none; }

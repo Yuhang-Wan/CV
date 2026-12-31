@@ -12,9 +12,8 @@ nav: true
       {% for repo in site.data.repositories.github_repos %}
         {% assign url = 'https://github.com/' | append: site.github_username | append: '/' | append: repo.name %}
         <article class="repo" id="repo-{{ repo.name | slugify }}">
-          <a class="art-link" href="{{ url }}" aria-label="{{ repo.title }} on GitHub">{% include repo-art.liquid repo=repo %}</a>
+          <h3><a class="art-link" href="{{ url }}" title="{{ repo.title | escape }} · {{ repo.kind_en | escape }} on GitHub">{% include repo-art.liquid repo=repo %}</a></h3>
           <div class="repo-info">
-            <h3><a href="{{ url }}" title="GitHub">{{ repo.title }} <span aria-hidden="true">↗</span></a> <span>{{ repo.kind_en }} · <span lang="zh-CN">{{ repo.kind }}</span></span></h3>
             <p lang="en">{{ repo.en }}</p>
             <p lang="zh-CN">{{ repo.description }}</p>
             <div class="tags">{{ repo.tags | join: '　/　' }}{% if repo.license %}　/　<a href="{{ url }}/blob/main/LICENSE">{{ repo.license }}</a>{% endif %}</div>

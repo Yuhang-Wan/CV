@@ -3,7 +3,7 @@
 <div class="compact">
   <span class="year">{{ entry.year }}<br><span lang="zh-CN">{{ entry.abbr }}</span><span class="print-only" lang="en">{% include venue.liquid %}</span></span>
   <div>
-    <a href="{{ '/publications/' | relative_url }}#{{ entry.key }}"><span class="cv-en" lang="en">{{ entry.english_title }}<span class="screen-only"> · {% include venue.liquid %}</span></span><span lang="zh-CN">{{ entry.title }}</span></a>
+    <a href="{{ '/publications/' | relative_url }}#{{ entry.key }}"><span class="cv-en" lang="en">{{ entry.english_title }}<span class="screen-only"> · {% include venue.liquid %}</span>{% if entry.pubstate == 'accepted' %} · {{ entry.note_en }}{% endif %}</span><span lang="zh-CN">{{ entry.title }}{% if entry.pubstate == 'accepted' %} · {{ entry.note }}{% endif %}</span></a>
     <p class="print-only" lang="en">
       {%- for author in entry.author_array -%}
         {%- assign name = author.first | append: ' ' | append: author.last | remove: '†' -%}
